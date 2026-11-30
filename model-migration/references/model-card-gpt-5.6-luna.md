@@ -60,7 +60,7 @@ Apply these changes while building the gpt-5.6-luna copy, so the first version t
   - *Before:* "If they turn down the callback, thank them and close the call."
   - *After:* "If they turn down the callback, that's fine. Then send the link and follow # Closing." (exceptions to sending the link written once, in # Closing)
 - **Don't:** copy the exceptions or the full closing steps into every branch; in our tests repeating them added nothing, and it leaves the same rule in several places.
-- **In transcripts:** a branch that closes the call without the closing question or link, most often after the caller turns down an offer. If this matters for your calls, Sapien or 6.1 Terra may suit them better.
+- **In transcripts:** a branch that closes the call without the closing question or link, most often after the caller turns down an offer. If this matters for your calls, 6.1 Terra may suit them better.
 - **Check with:** a caller who turns down an offer, a caller who says they'll call back later, and a normal close.
 
 ### Write exactly what you mean

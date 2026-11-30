@@ -70,7 +70,7 @@ Apply these changes while building the gpt-6-luna copy, so the first version tes
   - *Before:* "If they don't want a callback, that's fine. Close the call."
   - *After:* "If they don't want a callback, that's fine. Then send the link and follow # Closing."
 - **Don't:** add a goodbye or "when the call may end" clause to the closing steps; in our tests that brought a survey after a transfer and a link resent after a failed send.
-- **In transcripts:** a call that ends without the closing question or link, a call ended while the caller still had an open request, or a call handed back instead of closed. If this matters for your calls, Sapien or 6.1 Terra may suit them better.
+- **In transcripts:** a call that ends without the closing question or link, a call ended while the caller still had an open request, or a call handed back instead of closed. If this matters for your calls, 6.1 Terra may suit them better.
 - **Check with:** a caller who declines an offer, a caller who says goodbye first, a failed send, and a normal close.
 
 ### Write complete tool descriptions
