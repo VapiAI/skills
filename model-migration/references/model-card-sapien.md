@@ -34,7 +34,7 @@ Set these fields inside the assistant's existing `model` object, and keep `messa
 ## What to expect
 
 - Sapien is Vapi's own model, with high intelligence at extremely low latency. Confirm latency and cost per minute on the user's own assistant (step 8 of the skill).
-- Of the new models, it's the closest to GPT-4.1's habits (style, warmth, "anything else?" check-ins). That's neither good nor bad by itself; it means less tone work than the other new models need.
+- Of the new models, it's the closest to GPT-4.1's habits (style, warmth, "anything else?" wrap-up questions). That's neither good nor bad by itself; it means less tone work than the other new models need.
 - Check that every transfer, text and booking the assistant mentions has a matching tool call in the transcript, and include failing tool results in your scenarios.
 - Most prompt work for Sapien is about where instructions live: when to call a tool belongs in the prompt and what the tool does in its description. A start message can carry what the caller hears, but test transfers on your own calls.
 
@@ -140,16 +140,16 @@ Apply these changes while building the Sapien copy, so the first version tested 
 - **In transcripts:** repeated "I'm sorry to hear that", stock phrases that aren't in the prompt, or an apology before every failed lookup.
 - **Check with:** upset callers and failed lookups.
 
-### Where check-ins land
+### Wrap-up questions
 
-- **In the prompt:** a step that promises an action, such as a text, followed by a closing check-in.
-- **Change:** put the check-in after the action's result.
+- **In the prompt:** a step that promises an action, such as a text, followed by a wrap-up question.
+- **Change:** put the wrap-up question after the action's result.
   - *Before:* "Tell them you'll text the link, then ask if there's anything else."
-  - *After:* "Send the link; once it's sent, ask whether there's anything else you can help with."
-- **Don't:** write check-ins back into other steps; Sapien keeps GPT-4.1's check-ins on its own.
+  - *After:* "Send the link. Once it's sent, ask whether there's anything else you can help with."
+- **Don't:** add wrap-up questions to other steps; Sapien already asks them on its own.
 - **In transcripts:** "anything else?" before an action that hasn't happened yet.
 - **Check with:** the paths with a text or booking near the close.
 
 ## How this changes your prompt
 
-Most of what the team relied on GPT-4.1 for carries over: tone, warmth, check-ins and judgment calls stay close to GPT-4.1's. The changes above are about where each thing lives: the prompt says when to call each tool and what to do after each result, tool descriptions say what a tool does and what its parameters mean, the tool's start message can carry what the caller hears while it runs, and the knowledge base holds step lists while the prompt keeps the facts the assistant answers from. Each rule gets one place, and lines that contradict it go. Apply them while building the copy, as **How to use this card** says, and cover them with scenarios that check the tool calls, including failing tool results. [Fixes](fixes.md) lists wording for any symptom that still shows in the comparison runs.
+Most of what the team relied on GPT-4.1 for carries over: tone, warmth, wrap-up questions and judgment calls stay close to GPT-4.1's. The changes above are about where each thing lives: the prompt says when to call each tool and what to do after each result, tool descriptions say what a tool does and what its parameters mean, the tool's start message can carry what the caller hears while it runs, and the knowledge base holds step lists while the prompt keeps the facts the assistant answers from. Each rule gets one place, and lines that contradict it go. Apply them while building the copy, as **How to use this card** says, and cover them with scenarios that check the tool calls, including failing tool results. [Fixes](fixes.md) lists wording for any symptom that still shows in the comparison runs.
