@@ -6,6 +6,7 @@ The latest version of this index and of every card is at `https://raw.githubuser
 
 | Target model ID | Starting model | Card | Last updated |
 |---|---|---|---|
+| `sapien` (provider `vapi`) | GPT-4.1 | [model-card-sapien.md](model-card-sapien.md) | 2026-11-26 |
 | `gpt-5.6-terra` | GPT-4.1 | [model-card-gpt-5.6-terra.md](model-card-gpt-5.6-terra.md) | 2026-11-26 |
 | `gpt-5.6-luna` | GPT-4.1 | [model-card-gpt-5.6-luna.md](model-card-gpt-5.6-luna.md) | 2026-11-26 |
 | `gpt-6-luna` | GPT-4.1 | [model-card-gpt-6-luna.md](model-card-gpt-6-luna.md) | 2026-11-26 |
