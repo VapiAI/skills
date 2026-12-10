@@ -21,7 +21,7 @@ DEFAULT_OUTPUT = REPO_ROOT / "plugins" / "claude" / "vapi"
 PLUGIN_NAME = "vapi"
 PLUGIN_VERSION = "1.0.0"
 MCP_URL = "https://mcp.vapi.ai/mcp"
-ICON_FILE = "va-square-5.png"
+ICON_FILE = "vapi-mcp-icon.png"
 MAX_FILE_BYTES = 256 * 1024
 README_MIN_WORDS = 40
 FORBIDDEN_SNIPPETS = (
@@ -58,7 +58,7 @@ PLUGIN_MANIFEST = {
     "repository": "https://github.com/VapiAI/skills",
     "license": "MIT",
     "keywords": ["vapi", "voice-ai", "voice-agents", "telephony", "mcp"],
-    "icon": f"./assets/{ICON_FILE}",
+    "icon": "./.claude-plugin/icon.png",
     "documentationUrl": "https://docs.vapi.ai/sdk/mcp-server",
     "supportUrl": "https://docs.vapi.ai/support",
     "privacyPolicyUrl": "https://vapi.ai/privacy",
@@ -142,7 +142,7 @@ def expected_plugin_files() -> Dict[Path, Tuple[bytes, int]]:
     icon = SOURCE_DIR / "assets" / ICON_FILE
     if not icon.is_file():
         raise ValueError(f"plugin icon is missing: {icon}")
-    expected[Path("assets") / ICON_FILE] = (icon.read_bytes(), 0o644)
+    expected[Path(".claude-plugin") / "icon.png"] = (icon.read_bytes(), 0o644)
 
     for skill_name in INCLUDED_SKILLS:
         skill_dir = REPO_ROOT / skill_name

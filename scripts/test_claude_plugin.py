@@ -132,6 +132,7 @@ class ClaudePluginTests(unittest.TestCase):
             self.assertTrue(manifest.get(field), field)
         self.assertEqual(manifest["license"], "MIT")
         icon = Path(manifest["icon"].removeprefix("./"))
+        self.assertEqual(icon, Path(".claude-plugin") / "icon.png")
         self.assertIn(icon, self.files)
         self.assertEqual(icon.suffix, ".png")
         self.assertTrue(self.files[icon][0].startswith(b"\x89PNG\r\n\x1a\n"))

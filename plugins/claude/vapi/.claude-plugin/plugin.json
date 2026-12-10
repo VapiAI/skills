@@ -17,7 +17,7 @@
     "telephony",
     "mcp"
   ],
-  "icon": "./assets/va-square-5.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.vapi.ai/sdk/mcp-server",
   "supportUrl": "https://docs.vapi.ai/support",
   "privacyPolicyUrl": "https://vapi.ai/privacy",
