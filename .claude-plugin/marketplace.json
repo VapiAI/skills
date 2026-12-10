@@ -10,26 +10,6 @@
   },
   "plugins": [
     {
-      "name": "vapi-voice-ai",
-      "version": "1.2.0",
-      "description": "Complete skill set for building and testing voice AI agents with Vapi — create assistants, tools, calls, campaigns, squads, phone numbers, webhooks, and simulations",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./setup-api-key",
-        "./create-assistant",
-        "./create-structured-output",
-        "./vapi-prompt-builder",
-        "./create-tool",
-        "./create-call",
-        "./create-campaign",
-        "./create-squad",
-        "./create-phone-number",
-        "./setup-webhook",
-        "./simulations"
-      ]
-    },
-    {
       "name": "vapi",
       "version": "1.0.0",
       "description": "Build, test, and manage Vapi voice AI agents from Claude: the Vapi connector plus skills for assistants, prompts, tools, calls, campaigns, squads, phone numbers, webhooks, structured outputs, and simulations.",

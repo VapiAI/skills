@@ -56,20 +56,15 @@ class PackagingContractTests(unittest.TestCase):
         self.assertEqual(
             marketplace["metadata"]["version"], EXPECTED_RELEASE_VERSION
         )
-        self.assertEqual(
-            marketplace["plugins"][0]["version"], EXPECTED_RELEASE_VERSION
-        )
 
     def test_experimental_skills_are_not_distributed_by_default(self) -> None:
         packaging = load_packaging_module()
-        marketplace_path = REPO_ROOT / ".claude-plugin" / "marketplace.json"
-        marketplace = json.loads(marketplace_path.read_text(encoding="utf-8"))
-        plugin_skills = marketplace["plugins"][0]["skills"]
+        claude_skills = REPO_ROOT / "plugins" / "claude" / "vapi" / "skills"
 
         for skill_name in EXPERIMENTAL_SKILLS:
             self.assertTrue((REPO_ROOT / skill_name / "SKILL.md").is_file())
             self.assertNotIn(skill_name, packaging.DEFAULT_SKILLS)
-            self.assertNotIn(f"./{skill_name}", plugin_skills)
+            self.assertFalse((claude_skills / skill_name).exists())
 
 
 if __name__ == "__main__":

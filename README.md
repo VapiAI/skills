@@ -27,26 +27,29 @@ npx skills add VapiAI/skills -a cursor
 
 ### Option 2: Claude plugin (native integration)
 
-The marketplace lives at `VapiAI/skills` and the plugin is `vapi-voice-ai`. How you add it depends on where you use Claude.
+The `vapi` plugin bundles the eleven production skills with the hosted Vapi connector at `https://mcp.vapi.ai/mcp`. You sign in to Vapi over OAuth, so connector actions need no API key. The connector is available for US Vapi accounts only. The marketplace lives at `VapiAI/skills`. How you add the plugin depends on where you use Claude.
 
-**Claude Code in a terminal** — run inside a `claude` session:
+If you installed `vapi-voice-ai` before, uninstall it and install `vapi`.
+
+**Claude Code in a terminal:** run inside a `claude` session:
 
 ```
 /plugin marketplace add VapiAI/skills
-/plugin install vapi-voice-ai@vapi-skills
+/plugin install vapi@vapi-skills
 ```
 
 **Claude Desktop: Chat or Cowork**
 
 1. Open **Customize → Plugins**.
 2. Choose **Add → Add marketplace** and enter `VapiAI/skills`.
-3. Find **vapi-voice-ai** in the list and click **Install**.
+3. Find **vapi** in the list and click **Install**.
+4. On the plugin's page, connect Vapi under **Connectors** and sign in.
 
-**Claude Desktop: Code tab** — the `/plugin` commands above don't run in the Code tab, and it has no control for adding a marketplace. Register the marketplace once from your shell with the [Claude Code CLI](https://code.claude.com/docs/en/setup); the Code tab reads the same settings:
+**Claude Desktop: Code tab:** the `/plugin` commands above don't run in the Code tab, and it has no control for adding a marketplace. Register the marketplace once from your shell with the [Claude Code CLI](https://code.claude.com/docs/en/setup); the Code tab reads the same settings:
 
 ```bash
 claude plugin marketplace add VapiAI/skills
-claude plugin install vapi-voice-ai@vapi-skills
+claude plugin install vapi@vapi-skills
 ```
 
 Start a new Code tab session to pick up the skills. To manage the plugin afterwards, use **+ → Plugins** in the prompt box.
@@ -144,7 +147,7 @@ claude mcp add vapi-docs -- npx -y mcp-remote https://docs.vapi.ai/_mcp/server
 
 ## Experimental Reference Workflows
 
-Experimental workflows are not included in the standard `vapi-voice-ai` plugin and are not the recommended path for ordinary Vapi builds. Install one explicitly only when you want to reproduce or adapt that particular architecture.
+Experimental workflows are not included in the standard Claude and ChatGPT plugins and are not the recommended path for ordinary Vapi builds. Install one explicitly only when you want to reproduce or adapt that particular architecture.
 
 - [vapi-bootstrap-framework](./vapi-bootstrap-framework) — An opt-in recreation of the Bun + TypeScript framework used to build Vapi's landing-page agents from a `ROUGH_DRAFT.md`
 - [vapi-demo](./vapi-demo) — Build a Vapi-branded live demo dashboard for an assistant or squad that already works: streaming transcript, tool calls, and a use-case panel, deployed to Railway
@@ -204,9 +207,32 @@ python3 scripts/build-codex-plugin.py --check
 python3 scripts/build-claude-plugin.py --check
 ```
 
-The Claude directory plugin in `plugins/claude/vapi` is generated from the canonical skill directories and the sources in `claude-plugin/`. Rebuild it with `python3 scripts/build-claude-plugin.py` after changing either, and add `--archive <path>.zip` for a test upload to claude.ai.
-
 Pass skill directory names to validate only selected skills. Packaging uses the same validator, so a skill cannot be packaged after failing validation.
+
+## Building the Claude plugin
+
+The `vapi` Claude plugin in `plugins/claude/vapi` is generated. Don't edit files there. Edit the canonical skill directories at the repository root, or these sources in `claude-plugin/`:
+
+- `mcp-usage.md`: connector guidance that the build inserts after the frontmatter of each packaged `SKILL.md`
+- `README.md`: the plugin README, which is also the Claude directory listing description
+- `assets/`: the plugin icon
+
+The build also removes the `npx` docs-server setup blocks from the packaged skills and rewrites unconditional API-key `compatibility` lines, so canonical skills used by other distributions stay unchanged. Plugin metadata, such as the version and description, lives in `scripts/build-claude-plugin.py`.
+
+After changing any of these, rebuild the plugin and check it:
+
+```bash
+python3 scripts/build-claude-plugin.py
+python3 scripts/build-claude-plugin.py --check
+claude plugin validate ./plugins/claude/vapi
+claude plugin validate .
+```
+
+`--check` fails if the checked-in plugin doesn't match its sources, and the tests run the same check.
+
+To test in Claude before merging, build a ZIP with `python3 scripts/build-claude-plugin.py --archive <path>.zip` and upload it in Claude under **Customize → Plugins → Add → Upload plugin**. An uploaded plugin is visible only in your own account.
+
+The plugin is submitted to the Claude directory as a plugin bundle with the plugin path `plugins/claude/vapi` and the `main` branch, and it is paired with the existing Vapi MCP connector listing. Merging to `main` publishes changes to this repository's marketplace right away. For each release, bump the version in `scripts/build-claude-plugin.py` and in the `vapi` entry of `.claude-plugin/marketplace.json`.
 
 ## License
 
