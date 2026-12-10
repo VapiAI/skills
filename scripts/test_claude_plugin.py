@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Regression tests for the generated Claude plugin package."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from types import ModuleType
+
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BUILD_SCRIPT = REPO_ROOT / "scripts" / "build-claude-plugin.py"
+PLUGIN_ROOT = REPO_ROOT / "plugins" / "claude" / "vapi"
+EXPECTED_SKILLS = (
+    "setup-api-key",
+    "create-assistant",
+    "create-structured-output",
+    "vapi-prompt-builder",
+    "create-tool",
+    "create-call",
+    "create-campaign",
+    "create-squad",
+    "create-phone-number",
+    "setup-webhook",
+    "simulations",
+)
+RESERVED_NAMES = {"claude", "anthropic", "official", "plugin", "mcp", "test"}
+ALLOWED_SKILL_KEYS = {"name", "description", "license", "compatibility", "metadata"}
+
+
+def load_build_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("build_claude_plugin", BUILD_SCRIPT)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot load build script: {BUILD_SCRIPT}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def tree_digest(root: Path) -> dict[str, tuple[str, int]]:
+    return {
+        path.relative_to(root).as_posix(): (
+            hashlib.sha256(path.read_bytes()).hexdigest(),
+            path.stat().st_mode & 0o777,
+        )
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def frontmatter_keys(skill_md: bytes) -> set[str]:
+    lines = skill_md.decode("utf-8").splitlines()
+    keys = set()
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if line and not line[0].isspace() and ":" in line:
+            keys.add(line.split(":", 1)[0])
+    return keys
+
+
+class ClaudePluginTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.build = load_build_module()
+        cls.files = cls.build.expected_plugin_files()
+
+    def test_exact_skill_allowlist_and_experimental_exclusion(self) -> None:
+        self.assertEqual(tuple(self.build.INCLUDED_SKILLS), EXPECTED_SKILLS)
+        packaged = {
+            path.parts[1] for path in self.files if path.parts[0] == "skills"
+        }
+        self.assertEqual(packaged, set(EXPECTED_SKILLS))
+        for excluded in self.build.EXCLUDED_SKILLS:
+            self.assertNotIn(excluded, packaged)
+
+    def test_all_nested_skill_files_are_included(self) -> None:
+        for skill in EXPECTED_SKILLS:
+            for source in (REPO_ROOT / skill).rglob("*"):
+                if source.is_file() and source.name != ".DS_Store":
+                    relative = Path("skills") / skill / source.relative_to(REPO_ROOT / skill)
+                    self.assertIn(relative, self.files)
+
+    def test_skills_get_connector_guidance_and_keep_frontmatter(self) -> None:
+        usage = (REPO_ROOT / "claude-plugin" / "mcp-usage.md").read_bytes()
+        for skill in EXPECTED_SKILLS:
+            packaged = self.files[Path("skills") / skill / "SKILL.md"][0]
+            canonical = (REPO_ROOT / skill / "SKILL.md").read_bytes()
+            self.assertIn(usage, packaged)
+            self.assertTrue(packaged.startswith(b"---\nname: " + skill.encode()))
+            self.assertEqual(frontmatter_keys(packaged), frontmatter_keys(canonical))
+            self.assertLessEqual(frontmatter_keys(packaged), ALLOWED_SKILL_KEYS)
+
+    def test_compatibility_does_not_require_key_for_connector(self) -> None:
+        for skill in EXPECTED_SKILLS:
+            packaged = self.files[Path("skills") / skill / "SKILL.md"][0]
+            frontmatter = packaged.split(b"\n---", 1)[0]
+            self.assertNotIn(
+                self.build.UNCONDITIONAL_KEY_COMPATIBILITY, frontmatter, skill
+            )
+        for skill in ("create-call", "setup-webhook", "vapi-prompt-builder"):
+            packaged = self.files[Path("skills") / skill / "SKILL.md"][0]
+            self.assertIn(self.build.CONNECTOR_COMPATIBILITY, packaged, skill)
+
+    def test_no_blocked_launchers_or_claude_only_setup(self) -> None:
+        for path, (contents, _mode) in self.files.items():
+            if path.suffix == ".md":
+                for launcher in (b"npx ", b"bunx ", b"pnpm dlx ", b"yarn dlx ",
+                                 b"uvx ", b"pipx run ", b"uv run "):
+                    self.assertIn(launcher, self.build.FORBIDDEN_SNIPPETS)
+                for snippet in self.build.FORBIDDEN_SNIPPETS:
+                    self.assertNotIn(snippet, contents, path)
+
+    def test_files_meet_directory_limits(self) -> None:
+        self.assertLess(len(self.files), 512)
+        for path, (contents, _mode) in self.files.items():
+            if path.suffix.lower() != ".png":
+                self.assertLess(len(contents), 256 * 1024, path)
+            self.assertNotIn(".DS_Store", path.parts)
+            self.assertNotIn(path.parts[0], {"bin"})
+
+    def test_manifest_contract(self) -> None:
+        manifest = json.loads(self.files[Path(".claude-plugin") / "plugin.json"][0])
+        self.assertEqual(manifest["name"], "vapi")
+        self.assertNotIn(manifest["name"], RESERVED_NAMES)
+        for field in ("version", "description", "author", "license"):
+            self.assertTrue(manifest.get(field), field)
+        self.assertEqual(manifest["license"], "MIT")
+        icon = Path(manifest["icon"].removeprefix("./"))
+        self.assertIn(icon, self.files)
+        self.assertEqual(icon.suffix, ".png")
+        self.assertTrue(self.files[icon][0].startswith(b"\x89PNG\r\n\x1a\n"))
+        for field in ("documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"):
+            self.assertTrue(manifest[field].startswith("https://"), field)
+
+    def test_mcp_points_at_listed_connector(self) -> None:
+        mcp = json.loads(self.files[Path(".mcp.json")][0])
+        self.assertEqual(
+            mcp, {"mcpServers": {"vapi": {"type": "http", "url": "https://mcp.vapi.ai/mcp"}}}
+        )
+
+    def test_readme_is_long_enough(self) -> None:
+        readme = self.files[Path("README.md")][0].decode("utf-8")
+        self.assertGreaterEqual(len(readme.split()), 40)
+
+    def test_build_is_deterministic(self) -> None:
+        with tempfile.TemporaryDirectory() as first, tempfile.TemporaryDirectory() as second:
+            self.build.write_plugin(Path(first))
+            self.build.write_plugin(Path(second))
+            self.assertEqual(tree_digest(Path(first)), tree_digest(Path(second)))
+            archive_one = Path(first) / "one.zip"
+            archive_two = Path(second) / "two.zip"
+            self.build.write_archive(archive_one)
+            self.build.write_archive(archive_two)
+            self.assertEqual(archive_one.read_bytes(), archive_two.read_bytes())
+            with zipfile.ZipFile(archive_one) as archive:
+                self.assertIn(".claude-plugin/plugin.json", archive.namelist())
+
+    def test_checked_in_generated_files_are_current(self) -> None:
+        self.assertEqual(self.build.compare_plugin(PLUGIN_ROOT), [])
+
+    def test_stale_generated_file_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.build.write_plugin(root)
+            (root / "stale.md").write_text("stale\n")
+            errors = self.build.compare_plugin(root)
+            self.assertTrue(any("stale generated file" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()

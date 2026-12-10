@@ -1,0 +1,25 @@
+{
+  "name": "vapi",
+  "displayName": "Vapi",
+  "version": "1.0.0",
+  "description": "Build, test, and manage Vapi voice AI agents from Claude: the Vapi connector plus skills for assistants, prompts, tools, calls, campaigns, squads, phone numbers, webhooks, structured outputs, and simulations.",
+  "author": {
+    "name": "Vapi",
+    "url": "https://vapi.ai"
+  },
+  "homepage": "https://vapi.ai",
+  "repository": "https://github.com/VapiAI/skills",
+  "license": "MIT",
+  "keywords": [
+    "vapi",
+    "voice-ai",
+    "voice-agents",
+    "telephony",
+    "mcp"
+  ],
+  "icon": "./assets/va-square-5.png",
+  "documentationUrl": "https://docs.vapi.ai/sdk/mcp-server",
+  "supportUrl": "https://docs.vapi.ai/support",
+  "privacyPolicyUrl": "https://vapi.ai/privacy",
+  "termsOfServiceUrl": "https://vapi.ai/terms-of-service"
+}

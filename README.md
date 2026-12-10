@@ -201,7 +201,10 @@ Validate every skill with the repository's dependency-free validator:
 python3 scripts/validate-agent-skills.py
 python3 -m unittest discover -s scripts -p 'test_*.py'
 python3 scripts/build-codex-plugin.py --check
+python3 scripts/build-claude-plugin.py --check
 ```
+
+The Claude directory plugin in `plugins/claude/vapi` is generated from the canonical skill directories and the sources in `claude-plugin/`. Rebuild it with `python3 scripts/build-claude-plugin.py` after changing either, and add `--archive <path>.zip` for a test upload to claude.ai.
 
 Pass skill directory names to validate only selected skills. Packaging uses the same validator, so a skill cannot be packaged after failing validation.
 
