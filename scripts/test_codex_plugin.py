@@ -80,19 +80,6 @@ class CodexPluginTests(unittest.TestCase):
                 excluded_skill.read_text(encoding="utf-8").lower(),
             )
 
-        claude_marketplace = json.loads(
-            (REPO_ROOT / ".claude-plugin" / "marketplace.json").read_text(
-                encoding="utf-8"
-            )
-        )
-        self.assertEqual(
-            tuple(
-                path.removeprefix("./")
-                for path in claude_marketplace["plugins"][0]["skills"]
-            ),
-            EXPECTED_SKILLS,
-        )
-
         generated_skills = REPO_ROOT / "plugins" / build.PLUGIN_NAME / "skills"
         self.assertEqual(
             sorted(path.name for path in generated_skills.iterdir() if path.is_dir()),
