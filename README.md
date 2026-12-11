@@ -27,7 +27,7 @@ npx skills add VapiAI/skills -a cursor
 
 ### Option 2: Claude plugin (native integration)
 
-The `vapi` plugin bundles the eleven production skills with the hosted Vapi connector at `https://mcp.vapi.ai/mcp`. You sign in to Vapi over OAuth, so connector actions need no API key. The connector is available for US Vapi accounts only. The marketplace lives at `VapiAI/skills`. How you add the plugin depends on where you use Claude.
+The `vapi` plugin bundles ten of the production skills (all but `create-campaign`) with the hosted Vapi connector at `https://mcp.vapi.ai/mcp`. You sign in to Vapi over OAuth, so connector actions need no API key. The connector is available for US Vapi accounts only. The marketplace lives at `VapiAI/skills`. How you add the plugin depends on where you use Claude.
 
 If you installed `vapi-voice-ai` before, uninstall it and install `vapi`.
 

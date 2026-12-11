@@ -50,8 +50,11 @@ PLUGIN_MANIFEST = {
     "version": PLUGIN_VERSION,
     "description": (
         "Build, test, and manage Vapi voice AI agents from Claude: the Vapi "
-        "connector plus skills for assistants, prompts, tools, calls, campaigns, "
-        "squads, phone numbers, webhooks, structured outputs, and simulations."
+        "connector plus skills for assistants, prompts, tools, calls, squads, "
+        "phone numbers, webhooks, structured outputs, and simulations. Calls through "
+        "the connector need your approval and open by saying an AI assistant is "
+        "calling on your behalf; the skills tell Claude to do the same for direct "
+        "API calls and to tell people when a call is recorded."
     ),
     "author": {"name": "Vapi", "url": "https://vapi.ai"},
     "homepage": "https://vapi.ai",
@@ -87,15 +90,201 @@ def load_codex_build() -> ModuleType:
 
 
 CODEX = load_codex_build()
-INCLUDED_SKILLS = CODEX.INCLUDED_SKILLS
-EXCLUDED_SKILLS = CODEX.EXCLUDED_SKILLS
+# The Claude directory does not list bulk or scheduled calling, so the Claude
+# plugin leaves out the campaign skill that the Codex package ships.
+CLAUDE_ONLY_EXCLUDED_SKILLS = ("create-campaign",)
+INCLUDED_SKILLS = tuple(
+    skill for skill in CODEX.INCLUDED_SKILLS if skill not in CLAUDE_ONLY_EXCLUDED_SKILLS
+)
+EXCLUDED_SKILLS = tuple(CODEX.EXCLUDED_SKILLS) + CLAUDE_ONLY_EXCLUDED_SKILLS
+
+
+# Claude-only edits to packaged skills, keyed by skill name. The Claude directory
+# does not list bulk, scheduled, or unattended calling, so the Claude copy of
+# create-call covers one call at a time. Each `old` must appear exactly once.
+CALL_SAFEGUARDS = b"""
+## Call safeguards
+
+An outbound phone call reaches a real person. Follow these rules for every call, whether you place it through the Vapi connector or directly through the API:
+
+1. Place one call at a time, with the user present. Don't call a list of numbers, and don't set a call to run later.
+2. Ask the user who the call is on behalf of.
+3. Show the user the destination number and the assistant, and place the call only after they approve it.
+4. Open every phone call by saying an AI is calling: "This is an AI assistant calling on behalf of {name}."
+   - Through the connector: `create_call` adds the disclosure itself. It plays before the assistant's first message, or at the start of the recording consent message if the assistant has a recording consent plan. Don't add it again.
+   - Directly through the API: if the assistant has no recording consent plan, start `assistantOverrides.firstMessage` with the disclosure and set `assistantOverrides.firstMessageMode` to `assistant-speaks-first`. If it has one, the consent message plays first, so start `assistantOverrides.compliancePlan.recordingConsentPlan.message` with the disclosure instead, and keep the plan's `type`.
+5. Recording is on by default (`artifactPlan.recordingEnabled`), and Vapi doesn't announce it on its own. If recording is on, tell the person:
+   - If the assistant has a recording consent plan (`compliancePlan.recordingConsentPlan`), its consent message tells them.
+   - Otherwise, say "This call may be recorded." right after the AI disclosure. Through the connector, start the `firstMessage` greeting with it. In a direct API call, put it right after the disclosure in `assistantOverrides.firstMessage`.
+   - If recording is off, leave it out.
+
+For example, a direct API call for Jordan Lee, recorded, with no recording consent plan:
+
+```json
+{
+  "assistantId": "assistant-id",
+  "phoneNumberId": "phone-number-id",
+  "customer": { "number": "+11234567890" },
+  "assistantOverrides": {
+    "firstMessageMode": "assistant-speaks-first",
+    "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hi, I'm calling about your appointment tomorrow."
+  }
+}
+```
+"""
+
+SKILL_REPLACEMENTS: Dict[str, Tuple[Tuple[bytes, bytes], ...]] = {
+    "create-call": (
+        (
+            b"description: Create one-off outbound phone calls, web calls, scheduled calls, "
+            b"and simple batch calls using the Vapi API. Use when making or testing "
+            b"individual calls or initiating a bounded /call request programmatically. "
+            b"Use create-campaign for a persistent multi-contact Campaign with lifecycle, "
+            b"reporting, cancellation, duplication, or campaign webhooks.\n",
+            b"description: Create one-off outbound phone calls and web calls using the "
+            b"Vapi API. Place one outbound call at a time after user approval; open phone "
+            b"calls with an AI disclosure and a recording notice when recording is "
+            b"enabled. Use when making or testing an individual call or initiating a "
+            b"single /call request programmatically.\n",
+        ),
+        (
+            b"Initiate outbound phone calls, web calls, and batch calls using Vapi's API.",
+            b"Initiate one-off outbound phone calls and web calls using Vapi's API.",
+        ),
+        (
+            b"Review TCPA consent requirements before launching automated call campaigns.",
+            b"Review TCPA consent requirements before placing calls.",
+        ),
+        (
+            b"> **Setup:** Ensure `VAPI_API_KEY` is set. See the `setup-api-key` skill if needed.\n",
+            b"> **Setup:** Ensure `VAPI_API_KEY` is set. See the `setup-api-key` skill if needed.\n"
+            + CALL_SAFEGUARDS,
+        ),
+    ),
+}
+# Every runnable phone-call example in the Claude copy of create-call opens
+# with the AI disclosure and the recording notice (recording is on by default).
+OPENER = (
+    b"This is an AI assistant calling on behalf of Jordan Lee. "
+    b"This call may be recorded."
+)
+CREATE_CALL_EXAMPLE_EDITS: Tuple[Tuple[bytes, bytes], ...] = (
+    (
+        b"## Quick Start \xe2\x80\x94 Outbound Phone Call\n",
+        b"## Quick Start \xe2\x80\x94 Outbound Phone Call\n\n"
+        b"Each phone-call example below assumes the assistant has no recording consent "
+        b"plan. It opens with the AI disclosure and, because recording is on by "
+        b"default, the recording notice. If the assistant has a recording consent "
+        b"plan, its consent message plays first, so put the disclosure there instead, "
+        b"as rule 4 of the call safeguards above describes. Replace Jordan Lee with "
+        b"the name the user gives.\n",
+    ),
+    (
+        b'    "customer": {\n      "number": "+11234567890"\n    }\n  }\'\n',
+        b'    "customer": {\n      "number": "+11234567890"\n    },\n'
+        b'    "assistantOverrides": {\n'
+        b'      "firstMessageMode": "assistant-speaks-first",\n'
+        b'      "firstMessage": "' + OPENER + b' Hi, this is a test call."\n'
+        b"    }\n  }'\n",
+    ),
+    (
+        b'  customer: {\n    number: "+11234567890",\n  },\n});\n',
+        b'  customer: {\n    number: "+11234567890",\n  },\n'
+        b"  assistantOverrides: {\n"
+        b'    firstMessageMode: "assistant-speaks-first",\n'
+        b'    firstMessage: "' + OPENER + b' Hi, this is a test call.",\n'
+        b"  },\n});\n",
+    ),
+    (
+        b'        "customer": {"number": "+11234567890"},\n    },\n)\n',
+        b'        "customer": {"number": "+11234567890"},\n'
+        b'        "assistantOverrides": {\n'
+        b'            "firstMessageMode": "assistant-speaks-first",\n'
+        b'            "firstMessage": "' + OPENER + b' Hi, this is a test call.",\n'
+        b"        },\n    },\n)\n",
+    ),
+    (
+        b'    "numberE164CheckEnabled": true\n  }\n}\n',
+        b'    "numberE164CheckEnabled": true\n  },\n'
+        b'  "assistantOverrides": {\n'
+        b'    "firstMessageMode": "assistant-speaks-first",\n'
+        b'    "firstMessage": "' + OPENER + b' Hi John, I\'m calling about your order."\n'
+        b"  }\n}\n",
+    ),
+    (
+        b'"firstMessage": "Hello! This is a test call.",',
+        b'"firstMessage": "' + OPENER + b' Hello! This is a test call.",',
+    ),
+    (
+        b'    "orderId": "ORD-12345",\n    "department": "billing"\n  }\n}\n',
+        b'    "orderId": "ORD-12345",\n    "department": "billing"\n  },\n'
+        b'  "assistantOverrides": {\n'
+        b'    "firstMessageMode": "assistant-speaks-first",\n'
+        b'    "firstMessage": "' + OPENER + b' I\'m calling about order ORD-12345."\n'
+        b"  }\n}\n",
+    ),
+)
+SKILL_REPLACEMENTS["create-call"] += CREATE_CALL_EXAMPLE_EDITS
+
+# Claude-only edits to packaged reference files, keyed by path from the repo root.
+# The prompt-builder example avoids campaign and scheduling terms the directory
+# reads as bulk calling.
+REFERENCE_REPLACEMENTS: Dict[str, Tuple[Tuple[bytes, bytes], ...]] = {
+    "vapi-prompt-builder/references/identifier-hygiene.md": (
+        (
+            b'- `schedule_after_approval` -> "prepare follow-ups to schedule after approval" when speaking to the caller',
+            b'- `send_after_approval` -> "prepare follow-ups to send after approval" when speaking to the caller',
+        ),
+        (
+            b'pass outreachMode: "draft_only".',
+            b'pass followUpMode: "draft_only".',
+        ),
+        (
+            b'start_lead_onboarding_workflow(campaignName: "Q3 AI Infra Sponsors", outreachMode: "draft_only", confirmedByUser: true)',
+            b'start_lead_onboarding_workflow(contactName: "Jordan Lee", followUpMode: "draft_only", confirmedByUser: true)',
+        ),
+    ),
+    "vapi-prompt-builder/references/capability-grounding.md": (
+        (
+            b"prepare them to schedule after approval",
+            b"prepare them to send after approval",
+        ),
+    ),
+}
+
+
+def apply_replacements(label: str, contents: bytes, edits) -> bytes:
+    for old, new in edits:
+        if contents.count(old) != 1:
+            raise ValueError(f"{label}: expected one match for {old[:60]!r}")
+        contents = contents.replace(old, new)
+    return contents
+
+
+# Sections cut from packaged skills: everything from the first marker up to,
+# but not including, the second.
+SKILL_CUTS: Dict[str, Tuple[Tuple[bytes, bytes], ...]] = {
+    "create-call": ((b"## Scheduled Calls\n", b"## Call with Metadata\n"),),
+}
+
+
+def apply_skill_edits(skill_name: str, contents: bytes) -> bytes:
+    contents = apply_replacements(skill_name, contents, SKILL_REPLACEMENTS.get(skill_name, ()))
+    for start, end in SKILL_CUTS.get(skill_name, ()):
+        if contents.count(start) != 1 or contents.count(end) != 1:
+            raise ValueError(f"{skill_name}: section markers not found once: {start!r}")
+        head, rest = contents.split(start)
+        _cut, tail = rest.split(end)
+        contents = head + end + tail
+    return contents
 
 
 def skill_bytes(source: Path) -> bytes:
     """Return the packaged copy of a skill file. Canonical sources stay unchanged."""
     contents = source.read_bytes()
     if source.name != "SKILL.md":
-        return contents
+        key = source.relative_to(REPO_ROOT).as_posix()
+        return apply_replacements(key, contents, REFERENCE_REPLACEMENTS.get(key, ()))
     if not contents.startswith(b"---"):
         raise ValueError(f"skill is missing YAML frontmatter: {source}")
     usage = (SOURCE_DIR / "mcp-usage.md").read_bytes()
@@ -106,7 +295,7 @@ def skill_bytes(source: Path) -> bytes:
     contents = frontmatter + b"\n\n" + usage + contents[frontmatter_end:]
     for block in CODEX.CLAUDE_MCP_BLOCKS:
         contents = contents.replace(block, b"\n")
-    return contents
+    return apply_skill_edits(source.parent.name, contents)
 
 
 def check_package(files: Dict[Path, Tuple[bytes, int]]) -> None:

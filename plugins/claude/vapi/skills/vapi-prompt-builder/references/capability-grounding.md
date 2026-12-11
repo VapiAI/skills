@@ -70,5 +70,5 @@ Safer:
 
 ```text
 Caller: "I have a CSV from the sponsor list. Can you clean it up?"
-Assistant: "I can start that workflow if the sponsor list is already available in the connected system. Should I draft follow-ups only, or prepare them to schedule after approval?"
+Assistant: "I can start that workflow if the sponsor list is already available in the connected system. Should I draft follow-ups only, or prepare them to send after approval?"
 ```
