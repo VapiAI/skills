@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 import zipfile
@@ -23,7 +24,6 @@ EXPECTED_SKILLS = (
     "vapi-prompt-builder",
     "create-tool",
     "create-call",
-    "create-campaign",
     "create-squad",
     "create-phone-number",
     "setup-webhook",
@@ -69,6 +69,33 @@ class ClaudePluginTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.build = load_build_module()
         cls.files = cls.build.expected_plugin_files()
+
+    def test_no_packaged_text_reads_as_bulk_or_scheduled_calling(self) -> None:
+        banned = re.compile(r"campaign|schedulePlan|scheduledAt|\"customers\"|batch call|outreach", re.I)
+        for relative, (contents, _mode) in self.files.items():
+            if relative.suffix.lower() not in {".md", ".json"}:
+                continue
+            for number, line in enumerate(contents.decode().splitlines(), 1):
+                self.assertIsNone(banned.search(line), f"{relative}:{number}: {line}")
+
+    def test_every_phone_call_example_opens_with_disclosure(self) -> None:
+        contents = self.files[Path("skills") / "create-call" / "SKILL.md"][0].decode()
+        blocks = re.findall(r"```(?:bash|typescript|python|json)\n(.*?)```", contents, re.S)
+        phone_calls = [block for block in blocks if "+11234567890" in block and '"queued"' not in block]
+        self.assertGreaterEqual(len(phone_calls), 6)
+        for block in phone_calls:
+            self.assertIn(
+                "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded.",
+                block,
+            )
+
+    def test_create_call_is_one_call_at_a_time_with_disclosure(self) -> None:
+        contents = self.files[Path("skills") / "create-call" / "SKILL.md"][0].decode()
+        for banned in ("schedulePlan", '"customers"', "Batch Calls", "Scheduled Calls", "campaign"):
+            self.assertNotIn(banned, contents)
+        self.assertIn("## Call safeguards", contents)
+        self.assertIn("This is an AI assistant calling on behalf of", contents)
+        self.assertIn("This call may be recorded.", contents)
 
     def test_exact_skill_allowlist_and_experimental_exclusion(self) -> None:
         self.assertEqual(tuple(self.build.INCLUDED_SKILLS), EXPECTED_SKILLS)

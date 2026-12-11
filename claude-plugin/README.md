@@ -19,7 +19,7 @@ On Claude Code versions before 2.1.275, add the marketplace first:
 
 ## What's included
 
-**Connector:** the Vapi MCP server at `https://mcp.vapi.ai/mcp`. Connect it under Connectors on this plugin's page and sign in to Vapi. Claude can then create and update assistants and tools, run simulations, place outbound calls, review calls and transcripts, get a free US Vapi number and route numbers to assistants, and search Vapi's documentation. Before Claude places a call through the connector, you approve it, and every call placed through the connector opens by saying an AI assistant is calling. These safeguards are part of the connector. Calls you place directly through the Vapi API with your own API key don't have them, so you are responsible for approval and AI disclosure on those calls.
+**Connector:** the Vapi MCP server at `https://mcp.vapi.ai/mcp`. Connect it under Connectors on this plugin's page and sign in to Vapi. Claude can then create and update assistants and tools, run simulations, place outbound calls, review calls and transcripts, get a free US Vapi number and route numbers to assistants, and search Vapi's documentation. For how calls are placed, see Call safeguards below.
 
 **Skills:**
 
@@ -30,18 +30,34 @@ On Claude Code versions before 2.1.275, add the marketplace first:
 | create-structured-output | Extracting structured data from calls after they end |
 | vapi-prompt-builder | Writing, improving, and auditing voice agent and squad prompts |
 | create-tool | Choosing, creating, and attaching tools such as transfers, end call, and API requests |
-| create-call | Placing one-off phone and web calls |
-| create-campaign | Planning, scheduling, and managing outbound calling campaigns |
+| create-call | Placing one-off phone and web calls, one at a time, with an AI disclosure |
 | create-squad | Building multi-assistant squads with handoffs |
 | create-phone-number | Setting up Vapi numbers and importing numbers from Twilio, Vonage, or Telnyx |
 | setup-webhook | Configuring server URLs to receive call events |
 | simulations | Designing and running chat and voice simulation tests |
+
+## Call safeguards
+
+Every outbound call reaches a real person.
+
+**Calls through the connector:** before Claude places a call, you approve it, and Claude can't approve it itself. The approval shows the destination number and the assistant. Every call opens with "This is an AI assistant calling on behalf of" the name you give. Vapi adds this disclosure on its servers, and the assistant's settings can't change it.
+
+**What the skills tell Claude to do:** the create-call skill instructs Claude to:
+
+- Place one immediate call at a time, with you present, never a list of numbers or a call set to run later.
+- Ask who the call is on behalf of, and place the call only after you approve it.
+- Open calls placed directly through the Vapi API with the same AI disclosure.
+- Tell the person when a call is recorded. Vapi records calls by default and doesn't announce it on its own, so Claude uses the assistant's recording consent message if it has one, or says "This call may be recorded." right after the AI disclosure.
+
+If you write your own code that places calls with your API key, add the same disclosure and recording notice to it.
 
 ## Authentication and data
 
 **Connector (OAuth):** when you connect Vapi, you sign in to your Vapi account and choose an organization. Connector actions need no API key, and the plugin contains no credentials.
 
 **Vapi API (API key):** some tasks go beyond what the connector covers, such as writing code for your own backend or calling the Vapi API directly. These use a private API key from the [Vapi Dashboard](https://dashboard.vapi.ai/org/api-keys). Store it as `VAPI_API_KEY` in your environment or a local env file, and don't paste it into chat. In Claude Code, if `VAPI_API_KEY` is set, some skills have Claude use it to call `https://api.vapi.ai` when you ask, for example to check that the key works or to create an assistant. The plugin doesn't store your key.
+
+Through the connector or your API key, Claude can read call data in your Vapi account, including recordings, transcripts, and call events. Reading that data is separate from what the person on the call hears; the call safeguards above cover telling them about recording.
 
 The plugin sends data to the Vapi connector at `mcp.vapi.ai` when you connect it, and to `api.vapi.ai` only through the API-key requests above. Some skills also include example API code (cURL, TypeScript, Python) for you to run in your own backend.
 
