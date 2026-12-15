@@ -46,10 +46,9 @@ Every outbound call reaches a real person.
 
 - Place one immediate call at a time, with you present, never a list of numbers or a call set to run later.
 - Ask who the call is on behalf of, and place the call only after you approve it.
-- Open calls placed directly through the Vapi API with the same AI disclosure.
-- Tell the person when a call is recorded. Vapi records calls by default and doesn't announce it on its own, so Claude uses the assistant's recording consent message if it has one, or says "This call may be recorded." right after the AI disclosure.
+- Tell the person when a connector call is recorded. Vapi records calls by default and doesn't announce it on its own, so Claude uses the assistant's recording consent message if it has one, or says "This call may be recorded." right after the AI disclosure.
 
-If you write your own code that places calls with your API key, add the same disclosure and recording notice to it.
+To call a list of contacts or schedule calls for later, use the Vapi dashboard or the Vapi API. This plugin places one call at a time.
 
 ## Authentication and data
 

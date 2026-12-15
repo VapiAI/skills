@@ -1,6 +1,6 @@
 ---
 name: create-call
-description: Create one-off outbound phone calls and web calls using the Vapi API. Place one outbound call at a time after user approval; open phone calls with an AI disclosure and a recording notice when recording is enabled. Use when making or testing an individual call or initiating a single /call request programmatically.
+description: Create one-off outbound phone calls and web calls using the Vapi API. Place one outbound call at a time after user approval; connector phone calls open with an AI disclosure and a recording notice when recording is enabled. Use when making or testing an individual call or initiating a single /call request programmatically.
 license: MIT
 compatibility: Requires internet access. Connector actions need no API key; VAPI_API_KEY is required only for direct Vapi API operations.
 metadata:
@@ -54,31 +54,17 @@ An outbound phone call reaches a real person. Follow these rules for every call,
 1. Place one call at a time, with the user present. Don't call a list of numbers, and don't set a call to run later.
 2. Ask the user who the call is on behalf of.
 3. Show the user the destination number and the assistant, and place the call only after they approve it.
-4. Open every phone call by saying an AI is calling: "This is an AI assistant calling on behalf of {name}."
-   - Through the connector: `create_call` adds the disclosure itself. It plays before the assistant's first message, or at the start of the recording consent message if the assistant has a recording consent plan. Don't add it again.
-   - Directly through the API: if the assistant has no recording consent plan, start `assistantOverrides.firstMessage` with the disclosure and set `assistantOverrides.firstMessageMode` to `assistant-speaks-first`. If it has one, the consent message plays first, so start `assistantOverrides.compliancePlan.recordingConsentPlan.message` with the disclosure instead, and keep the plan's `type`.
-5. Recording is on by default (`artifactPlan.recordingEnabled`), and Vapi doesn't announce it on its own. If recording is on, tell the person:
+4. Through the connector, `create_call` opens every phone call with "This is an AI assistant calling on behalf of {name}." It plays before the assistant's first message, or at the start of the recording consent message if the assistant has a recording consent plan. Don't add it again.
+   - Directly through the API, Vapi doesn't add a disclosure. It's good practice to have the assistant say it's an AI near the start of the call, in its first message or in a recording consent plan.
+5. Recording is on by default (`artifactPlan.recordingEnabled`), and Vapi doesn't announce it on its own. For a recorded call through the connector, tell the person:
    - If the assistant has a recording consent plan (`compliancePlan.recordingConsentPlan`), its consent message tells them.
-   - Otherwise, say "This call may be recorded." right after the AI disclosure. Through the connector, start the `firstMessage` greeting with it. In a direct API call, put it right after the disclosure in `assistantOverrides.firstMessage`.
+   - Otherwise, start the `firstMessage` greeting with "This call may be recorded."
    - If recording is off, leave it out.
+   - Directly through the API, consider a recording consent plan so the person hears that the call is recorded.
 
-For example, a direct API call for Jordan Lee, recorded, with no recording consent plan:
-
-```json
-{
-  "assistantId": "assistant-id",
-  "phoneNumberId": "phone-number-id",
-  "customer": { "number": "+11234567890" },
-  "assistantOverrides": {
-    "firstMessageMode": "assistant-speaks-first",
-    "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hi, I'm calling about your appointment tomorrow."
-  }
-}
-```
+To call a list of contacts or set calls to run at a later time, use the Vapi dashboard or the Vapi API. Vapi supports both; this plugin places one call at a time.
 
 ## Quick Start — Outbound Phone Call
-
-Each phone-call example below assumes the assistant has no recording consent plan. It opens with the AI disclosure and, because recording is on by default, the recording notice. If the assistant has a recording consent plan, its consent message plays first, so put the disclosure there instead, as rule 4 of the call safeguards above describes. Replace Jordan Lee with the name the user gives.
 
 ### cURL
 
@@ -91,10 +77,6 @@ curl -X POST https://api.vapi.ai/call \
     "phoneNumberId": "your-phone-number-id",
     "customer": {
       "number": "+11234567890"
-    },
-    "assistantOverrides": {
-      "firstMessageMode": "assistant-speaks-first",
-      "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hi, this is a test call."
     }
   }'
 ```
@@ -111,10 +93,6 @@ const call = await vapi.calls.create({
   phoneNumberId: "your-phone-number-id",
   customer: {
     number: "+11234567890",
-  },
-  assistantOverrides: {
-    firstMessageMode: "assistant-speaks-first",
-    firstMessage: "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hi, this is a test call.",
   },
 });
 
@@ -137,10 +115,6 @@ response = requests.post(
         "assistantId": "your-assistant-id",
         "phoneNumberId": "your-phone-number-id",
         "customer": {"number": "+11234567890"},
-        "assistantOverrides": {
-            "firstMessageMode": "assistant-speaks-first",
-            "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hi, this is a test call.",
-        },
     },
 )
 
@@ -162,10 +136,6 @@ Requires an assistant, a Vapi phone number, and a customer number.
     "number": "+11234567890",
     "name": "John Doe",
     "numberE164CheckEnabled": true
-  },
-  "assistantOverrides": {
-    "firstMessageMode": "assistant-speaks-first",
-    "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hi John, I'm calling about your order."
   }
 }
 ```
@@ -196,7 +166,7 @@ Define an assistant inline instead of referencing a saved one:
 {
   "assistant": {
     "name": "Quick Test",
-    "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. Hello! This is a test call.",
+    "firstMessage": "Hello! This is a test call.",
     "model": {
       "provider": "openai",
       "model": "gpt-4.1",
@@ -231,10 +201,6 @@ Pass custom data accessible during the call:
   "metadata": {
     "orderId": "ORD-12345",
     "department": "billing"
-  },
-  "assistantOverrides": {
-    "firstMessageMode": "assistant-speaks-first",
-    "firstMessage": "This is an AI assistant calling on behalf of Jordan Lee. This call may be recorded. I'm calling about order ORD-12345."
   }
 }
 ```
