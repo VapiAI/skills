@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 import zipfile
@@ -23,7 +24,6 @@ EXPECTED_SKILLS = (
     "vapi-prompt-builder",
     "create-tool",
     "create-call",
-    "create-campaign",
     "create-squad",
     "create-phone-number",
     "setup-webhook",
@@ -70,8 +70,24 @@ class ClaudePluginTests(unittest.TestCase):
         cls.build = load_build_module()
         cls.files = cls.build.expected_plugin_files()
 
+    def test_no_packaged_text_reads_as_bulk_or_scheduled_calling(self) -> None:
+        banned = re.compile(r"campaign|schedulePlan|scheduledAt|\"customers\"|batch call|outreach", re.I)
+        for relative, (contents, _mode) in self.files.items():
+            if relative.suffix.lower() not in {".md", ".json"}:
+                continue
+            for number, line in enumerate(contents.decode().splitlines(), 1):
+                self.assertIsNone(banned.search(line), f"{relative}:{number}: {line}")
+
+    def test_create_call_is_one_call_at_a_time_with_disclosure(self) -> None:
+        contents = self.files[Path("skills") / "create-call" / "SKILL.md"][0].decode()
+        for banned in ("schedulePlan", '"customers"', "Batch Calls", "Scheduled Calls", "campaign"):
+            self.assertNotIn(banned, contents)
+        self.assertIn("## Call safeguards", contents)
+        self.assertIn("This is an AI assistant calling on behalf of", contents)
+        self.assertIn("This call may be recorded.", contents)
+
     def test_exact_skill_allowlist_and_experimental_exclusion(self) -> None:
-        self.assertEqual(tuple(self.build.INCLUDED_SKILLS), EXPECTED_SKILLS)
+        self.assertEqual(set(self.build.INCLUDED_SKILLS), set(EXPECTED_SKILLS))
         packaged = {
             path.parts[1] for path in self.files if path.parts[0] == "skills"
         }

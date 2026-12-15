@@ -1,6 +1,6 @@
 ---
 name: create-call
-description: Create one-off outbound phone calls, web calls, scheduled calls, and simple batch calls using the Vapi API. Use when making or testing individual calls or initiating a bounded /call request programmatically. Use create-campaign for a persistent multi-contact Campaign with lifecycle, reporting, cancellation, duplication, or campaign webhooks.
+description: Create one-off outbound phone calls and web calls using the Vapi API. Place one outbound call at a time after user approval; connector phone calls open with an AI disclosure and a recording notice when recording is enabled. Use when making or testing an individual call or initiating a single /call request programmatically.
 license: MIT
 compatibility: Requires internet access. Connector actions need no API key; VAPI_API_KEY is required only for direct Vapi API operations.
 metadata:
@@ -43,9 +43,26 @@ it; don't switch accounts or work around it.
 
 # Vapi Call Creation
 
-Initiate outbound phone calls, web calls, and batch calls using Vapi's API. Connect your voice assistants to real phone numbers and test them programmatically.
+Initiate one-off outbound phone calls and web calls using Vapi's API. Connect your voice assistants to real phone numbers and test them programmatically.
 
 > **Setup:** Ensure `VAPI_API_KEY` is set. See the `setup-api-key` skill if needed.
+
+## Call safeguards
+
+An outbound phone call reaches a real person. Follow these rules for every call, whether you place it through the Vapi connector or directly through the API:
+
+1. Place one call at a time, with the user present. Don't call a list of numbers, and don't set a call to run later.
+2. Ask the user who the call is on behalf of.
+3. Show the user the destination number and the assistant, and place the call only after they approve it.
+4. Through the connector, `create_call` opens every phone call with "This is an AI assistant calling on behalf of {name}." It plays before the assistant's first message, or at the start of the recording consent message if the assistant has a recording consent plan. Don't add it again.
+   - Directly through the API, Vapi doesn't add a disclosure. It's good practice to have the assistant say it's an AI near the start of the call, in its first message or in a recording consent plan.
+5. Recording is on by default (`artifactPlan.recordingEnabled`), and Vapi doesn't announce it on its own. For a recorded call through the connector, tell the person:
+   - If the assistant has a recording consent plan (`compliancePlan.recordingConsentPlan`), its consent message tells them.
+   - Otherwise, start the `firstMessage` greeting with "This call may be recorded."
+   - If recording is off, leave it out.
+   - Directly through the API, consider a recording consent plan so the person hears that the call is recorded.
+
+To call a list of contacts or set calls to run at a later time, use the Vapi dashboard or the Vapi API. Vapi supports both; this plugin places one call at a time.
 
 ## Quick Start — Outbound Phone Call
 
@@ -170,49 +187,6 @@ Define an assistant inline instead of referencing a saved one:
 }
 ```
 
-## Scheduled Calls
-
-Schedule a call for a future time:
-
-```json
-{
-  "assistantId": "assistant-id",
-  "phoneNumberId": "phone-number-id",
-  "customer": {
-    "number": "+11234567890"
-  },
-  "schedulePlan": {
-    "earliestAt": "2025-06-15T14:00:00Z",
-    "latestAt": "2025-06-15T15:00:00Z"
-  }
-}
-```
-
-- `earliestAt` — Earliest time to attempt the call (ISO 8601)
-- `latestAt` — Latest time to attempt the call (optional)
-- If using `assistantId`, the latest version of the assistant is used at call time
-- For a fixed assistant config, use `assistant` (transient) instead
-
-## Batch Calls
-
-Call multiple numbers in one request:
-
-```json
-{
-  "assistantId": "assistant-id",
-  "phoneNumberId": "phone-number-id",
-  "customers": [
-    { "number": "+11234567890", "name": "Alice" },
-    { "number": "+10987654321", "name": "Bob" },
-    { "number": "+15551234567", "name": "Carol" }
-  ]
-}
-```
-
-Combine with `schedulePlan` for scheduled batch calls.
-
-Use this `/call` batch only when the user does not need a persistent Campaign resource. Use the `create-campaign` skill for campaign-level monitoring, contact outcomes, duplication, cancellation, concurrency, or webhooks.
-
 ## Call with Metadata
 
 Pass custom data accessible during the call:
@@ -276,7 +250,7 @@ Call statuses: `queued` → `ringing` → `in-progress` → `ended`
 
 ## Compliance Warning
 
-It is a violation of FCC law to dial phone numbers without consent in an automated manner. Review TCPA consent requirements before launching automated call campaigns.
+It is a violation of FCC law to dial phone numbers without consent in an automated manner. Review TCPA consent requirements before placing calls.
 
 ## References
 

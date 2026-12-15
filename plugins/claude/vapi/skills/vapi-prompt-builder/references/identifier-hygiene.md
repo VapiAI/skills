@@ -29,12 +29,12 @@ Rewrite prose like this:
 - `end_call` -> "end the call"
 - `lookup_customer_by_phone` -> "look up the customer by phone number"
 - `draft_only` -> "draft follow-ups only" when speaking to the caller
-- `schedule_after_approval` -> "prepare follow-ups to schedule after approval" when speaking to the caller
+- `send_after_approval` -> "prepare follow-ups to send after approval" when speaking to the caller
 
 Keep the exact enum or parameter value only where the tool requires it:
 
 ```text
-If the caller chooses draft follow-ups only, pass outreachMode: "draft_only".
+If the caller chooses draft follow-ups only, pass followUpMode: "draft_only".
 ```
 
 ## Placeholder Rules
@@ -66,7 +66,7 @@ After the caller confirms, start the lead follow-up workflow.
 Good in a few-shot tool call:
 
 ```text
-Tool Call: start_lead_onboarding_workflow(campaignName: "Q3 AI Infra Sponsors", outreachMode: "draft_only", confirmedByUser: true)
+Tool Call: start_lead_onboarding_workflow(contactName: "Jordan Lee", followUpMode: "draft_only", confirmedByUser: true)
 ```
 
 Avoid:

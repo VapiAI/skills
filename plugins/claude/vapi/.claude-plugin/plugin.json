@@ -2,7 +2,7 @@
   "name": "vapi",
   "displayName": "Vapi",
   "version": "1.0.0",
-  "description": "Build, test, and manage Vapi voice AI agents from Claude: the Vapi connector plus skills for assistants, prompts, tools, calls, campaigns, squads, phone numbers, webhooks, structured outputs, and simulations.",
+  "description": "Build, test, and manage Vapi voice AI agents from Claude: the Vapi connector plus skills for assistants, prompts, tools, calls, squads, phone numbers, webhooks, structured outputs, and simulations. Calls through the connector need your approval and open by saying an AI assistant is calling on your behalf; the skills tell Claude to do the same for direct API calls and to tell people when a call is recorded.",
   "author": {
     "name": "Vapi",
     "url": "https://vapi.ai"
