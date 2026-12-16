@@ -141,12 +141,7 @@ class CodexPluginTests(unittest.TestCase):
         build = load_build_module()
         expected = build.expected_plugin_files(REPO_ROOT)
         source_hashes = {
-            "full-logo-square-5.svg": (
-                "dbcb01cb16b744cb94c37d9384d92ec38b9961213e407c0a311e1240adaf5841"
-            ),
-            "va-square-5.svg": (
-                "73d251f2fa2d57f24aac166afd9202167d47951fdd8343ead5bc03c823c88a05"
-            ),
+            "vapi-logomark.svg": "5943c184d83cb76e3a5b88134b9cb5e09d022f5d0b35b5b1a9171a59172b9dd6",
         }
         for asset_name in build.PLUGIN_ASSET_FILES:
             source = REPO_ROOT / "codex-plugin" / "assets" / asset_name
@@ -154,7 +149,7 @@ class CodexPluginTests(unittest.TestCase):
             self.assertIn(generated, expected)
             self.assertEqual(expected[generated][0], source.read_bytes())
             self.assertEqual(
-                hashlib.sha256(source.read_bytes().rstrip(b"\n")).hexdigest(),
+                hashlib.sha256(source.read_bytes()).hexdigest(),
                 source_hashes[asset_name],
             )
 
@@ -167,7 +162,7 @@ class CodexPluginTests(unittest.TestCase):
         marketplace_path = REPO_ROOT / ".agents" / "plugins" / "marketplace.json"
         marketplace = json.loads(marketplace_path.read_text(encoding="utf-8"))
 
-        self.assertEqual(manifest["name"], "vapi-voice-ai")
+        self.assertEqual(manifest["name"], "vapi-voice-ai-connected")
         self.assertNotIn("skills", manifest)
         self.assertTrue((plugin_root / "skills").is_dir())
         self.assertNotIn("mcpServers", manifest)
@@ -190,7 +185,7 @@ class CodexPluginTests(unittest.TestCase):
         self.assertGreaterEqual(contrast_against_white(interface["brandColor"]), 2.0)
         for field in ("composerIcon", "logo"):
             asset_path = interface[field]
-            self.assertTrue(asset_path.startswith("./assets/"))
+            self.assertEqual(asset_path, "./assets/vapi-logomark.svg")
             self.assertTrue((plugin_root / asset_path).is_file())
         self.assertEqual(marketplace["name"], "vapi-skills")
         self.assertEqual(len(marketplace["plugins"]), 1)
@@ -198,7 +193,7 @@ class CodexPluginTests(unittest.TestCase):
         self.assertEqual(entry["name"], manifest["name"])
         self.assertEqual(entry["source"], {
             "source": "local",
-            "path": "./plugins/vapi-voice-ai",
+            "path": "./plugins/vapi-voice-ai-connected",
         })
         self.assertTrue((REPO_ROOT / entry["source"]["path"]).is_dir())
         self.assertEqual(entry["policy"]["installation"], "AVAILABLE")
@@ -241,7 +236,7 @@ class CodexPluginTests(unittest.TestCase):
             )
         )
         listing = materials["listing"]
-        self.assertEqual(listing["pluginIdentifier"], "vapi-voice-ai")
+        self.assertEqual(listing["pluginIdentifier"], "vapi-voice-ai-connected")
         self.assertEqual(listing["websiteURL"], "https://vapi.ai")
         self.assertEqual(listing["supportURL"], "https://docs.vapi.ai/support")
         self.assertEqual(listing["brandColor"], "#000714")

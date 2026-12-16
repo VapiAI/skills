@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "vapi-voice-ai",
+      "name": "vapi-voice-ai-connected",
       "source": {
         "source": "local",
-        "path": "./plugins/vapi-voice-ai"
+        "path": "./plugins/vapi-voice-ai-connected"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -64,9 +64,9 @@ Claude and `npx skills` layouts remain unchanged:
 ```bash
 python3 scripts/build-codex-plugin.py
 python3 scripts/build-codex-plugin.py --check
-python3 scripts/build-codex-plugin.py --archive /tmp/vapi-voice-ai.zip
+python3 scripts/build-codex-plugin.py --archive /tmp/vapi-voice-ai-connected.zip
 codex plugin marketplace add .
-codex plugin add vapi-voice-ai@vapi-skills
+codex plugin add vapi-voice-ai-connected@vapi-skills
 ```
 
 The generated portable package contains the eleven production skills and the hosted Vapi MCP
@@ -78,9 +78,8 @@ live in this skills repository; the hosted server implementation lives in
 [`VapiAI/mcp-server`](https://github.com/VapiAI/mcp-server), which is also linked
 in the plugin listing metadata.
 
-For public submission, create a new combined **With MCP** draft: OpenAI currently does not
-support adding MCP to an existing skills-only listing. Keep the existing listing available
-until the replacement is approved. See the [submission guide](https://developers.openai.com/plugins/deploy/submission).
+For public updates, upload the ZIP to the existing `vapi-voice-ai-connected` **With MCP**
+submission. Keep the original skills-only listing separate. See the [submission guide](https://developers.openai.com/plugins/deploy/submission).
 The assembly step normalizes provider-specific frontmatter and adds OpenAI skill interface
 settings under each generated `skills/<name>/agents/openai.yaml`; canonical skill directories
 remain unchanged.
