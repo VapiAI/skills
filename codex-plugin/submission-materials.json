@@ -1,6 +1,6 @@
 {
   "listing": {
-    "pluginIdentifier": "vapi-voice-ai",
+    "pluginIdentifier": "vapi-voice-ai-connected",
     "pluginName": "Vapi",
     "shortDescription": "Build voice agents with Vapi.",
     "longDescription": "Connect your Vapi account to inspect and manage voice AI resources over OAuth. Plan, configure, and validate workflows with skills for assistants, prompts, tools, calls, campaigns, squads, phone numbers, webhooks, structured outputs, and simulations. MCP server source: https://github.com/VapiAI/mcp-server",
@@ -11,25 +11,18 @@
     "brandColor": "#000714",
     "privacyPolicyURL": "https://vapi.ai/privacy",
     "termsOfServiceURL": "https://vapi.ai/terms-of-service",
-    "logo": "codex-plugin/assets/full-logo-square-5.svg",
+    "logo": "codex-plugin/assets/vapi-logomark.svg",
     "developerIdentity": "Select the verified Vapi business identity in the OpenAI organization that will publish the plugin."
   },
   "brandAssets": {
-    "source": "https://vapi.ai/brand/vapi-brand-assets.zip",
-    "sourceArchiveSha256": "dc2bcfdb29050b6399fec336dd00274d9e89f41f2aca612cba06696b680f5261",
     "files": [
       {
-        "path": "codex-plugin/assets/full-logo-square-5.svg",
-        "role": "listing logo",
-        "sourceFileSha256": "dbcb01cb16b744cb94c37d9384d92ec38b9961213e407c0a311e1240adaf5841"
-      },
-      {
-        "path": "codex-plugin/assets/va-square-5.svg",
-        "role": "composer icon",
-        "sourceFileSha256": "73d251f2fa2d57f24aac166afd9202167d47951fdd8343ead5bc03c823c88a05"
+        "path": "codex-plugin/assets/vapi-logomark.svg",
+        "role": "listing logo and composer icon",
+        "sourceFileSha256": "5943c184d83cb76e3a5b88134b9cb5e09d022f5d0b35b5b1a9171a59172b9dd6"
       }
     ],
-    "note": "The SVG geometry and colors are copied from Vapi's official brand kit. The source files are proprietary Vapi graphics and are not covered by the repository's MIT license."
+    "note": "The supplied Vapi logomark is proprietary and is not covered by the repository’s MIT license."
   },
   "starterPrompts": [
     "Plan a Vapi outbound campaign without launching it.",
@@ -96,7 +89,7 @@
     "authentication": "OAuth authorization code with PKCE and dynamic client registration; scopes openid offline_access.",
     "currentScope": "Eleven production skills and the hosted Vapi MCP server. Only discovered tool capabilities are available for live execution.",
     "liveActionConstraint": "MCP uses the connected user role and selected organization. Direct SDK/REST implementation still uses a private API key on a trusted backend.",
-    "decision": "Create a new combined submission: OpenAI currently does not support adding MCP to an existing skills-only plugin.",
+    "decision": "Use the existing vapi-voice-ai-connected submission for the combined skills and MCP package.",
     "serverRepositoryURL": "https://github.com/VapiAI/mcp-server"
   },
   "ownerActions": [
@@ -110,7 +103,7 @@
     },
     {
       "id": "availability",
-      "action": "Confirm the countries or regions appropriate for the new combined listing. No countries allowlist is embedded; do not assume omission copies availability from a different plugin."
+      "action": "Confirm the existing connected listing’s regional availability in the portal before submitting an update."
     },
     {
       "id": "clean-chatgpt-test",
@@ -118,15 +111,15 @@
     },
     {
       "id": "portal-draft",
-      "url": "https://platform.openai.com/plugins",
-      "action": "Upload the combined ZIP as a new With MCP draft, connect OAuth, verify the domain, inspect discovered tools, and resolve required scans. Keep the existing listing until the replacement is approved."
+      "url": "https://platform.openai.com/plugins/manage/plugin_asdk_app_6af4ce1d1ab48191a416867774b11af1",
+      "action": "Upload the ZIP to the existing vapi-voice-ai-connected submission, verify OAuth and domain status, inspect discovered tools, and resolve required scans."
     },
     {
       "id": "attest-and-submit",
       "action": "Enter dedicated reviewer account access privately in Review details. After the authorized owner verifies listing, tests, video, availability, and policy statements, complete attestations and submit for review. Publishing remains a later action."
     }
   ],
-  "releaseNotes": "Version 1.3.0 adds the hosted Vapi MCP server with OAuth sign-in to the eleven production skills, refreshes bundled skills from repository source, includes connected-account guidance and five positive/three negative MCP review cases, and removes remote installer execution from webhook setup. Listing metadata identifies the MCP server source repository and includes the Vapi support URL.",
+  "releaseNotes": "Version 1.4.1 updates the listing logo and composer icon and explicitly declares the existing OAuth authorization, token, and registration endpoints. Skills and requested scopes are unchanged.",
   "mcpReviewTestCases": {
     "positive": [
       {
@@ -178,7 +171,7 @@
       }
     ]
   },
-  "existingListingURL": "https://chatgpt.com/plugins/plugins_6a99b26dd5f08191ae2c40cf2f63d2b2",
+  "existingListingURL": "https://chatgpt.com/plugins/plugin_asdk_app_6af4ce1d1ab48191a416867774b11af1",
   "reviewValidation": {
     "status": "not-run",
     "demoRecordingURL": null,

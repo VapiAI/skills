@@ -13,11 +13,10 @@ from pathlib import Path
 from typing import Dict, Iterable, Tuple
 
 
-PLUGIN_NAME = "vapi-voice-ai"
-PLUGIN_VERSION = "1.3.0"
+PLUGIN_NAME = "vapi-voice-ai-connected"
+PLUGIN_VERSION = "1.4.1"
 PLUGIN_ASSET_FILES = (
-    "full-logo-square-5.svg",
-    "va-square-5.svg",
+    "vapi-logomark.svg",
 )
 INCLUDED_SKILLS = (
     "setup-api-key",
@@ -165,8 +164,8 @@ PLUGIN_MANIFEST = {
             "Design a Vapi simulation suite.",
         ],
         "brandColor": "#000714",
-        "composerIcon": "./assets/va-square-5.svg",
-        "logo": "./assets/full-logo-square-5.svg",
+        "composerIcon": "./assets/vapi-logomark.svg",
+        "logo": "./assets/vapi-logomark.svg",
     },
 }
 
@@ -180,6 +179,9 @@ MCP_MANIFEST = {
                 "com.openai": {
                     "auth": {
                         "type": "oauth",
+                        "authorizationUrl": "https://auth.mcp.vapi.ai/oauth2/authorize",
+                        "tokenUrl": "https://auth.mcp.vapi.ai/oauth2/token",
+                        "registrationUrl": "https://auth.mcp.vapi.ai/oauth2/register",
                         "client": {"mode": "dcr"},
                         "resource": "https://mcp.vapi.ai/mcp",
                         "baseScopes": ["openid", "offline_access"],
