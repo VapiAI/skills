@@ -237,6 +237,13 @@ class CodexPluginTests(unittest.TestCase):
         )
         listing = materials["listing"]
         self.assertEqual(listing["pluginIdentifier"], "vapi-voice-ai-connected")
+        (logo,) = materials["brandAssets"]["files"]
+        self.assertEqual(logo["path"], listing["logo"])
+        self.assertEqual(logo["path"], "codex-plugin/assets/vapi-logomark.svg")
+        self.assertEqual(
+            logo["sourceFileSha256"],
+            hashlib.sha256((REPO_ROOT / logo["path"]).read_bytes()).hexdigest(),
+        )
         self.assertEqual(listing["websiteURL"], "https://vapi.ai")
         self.assertEqual(listing["supportURL"], "https://docs.vapi.ai/support")
         self.assertEqual(listing["brandColor"], "#000714")

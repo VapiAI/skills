@@ -15,7 +15,6 @@
     "developerIdentity": "Select the verified Vapi business identity in the OpenAI organization that will publish the plugin."
   },
   "brandAssets": {
-    "source": "Vapi-logomark-500px.svg",
     "files": [
       {
         "path": "codex-plugin/assets/vapi-logomark.svg",
@@ -104,7 +103,7 @@
     },
     {
       "id": "availability",
-      "action": "Confirm the countries or regions appropriate for the new combined listing. No countries allowlist is embedded; do not assume omission copies availability from a different plugin."
+      "action": "Confirm the existing connected listing’s regional availability in the portal before submitting an update."
     },
     {
       "id": "clean-chatgpt-test",
@@ -112,7 +111,7 @@
     },
     {
       "id": "portal-draft",
-      "url": "https://platform.openai.com/plugins",
+      "url": "https://platform.openai.com/plugins/manage/plugin_asdk_app_6af4ce1d1ab48191a416867774b11af1",
       "action": "Upload the ZIP to the existing vapi-voice-ai-connected submission, verify OAuth and domain status, inspect discovered tools, and resolve required scans."
     },
     {
@@ -172,7 +171,7 @@
       }
     ]
   },
-  "existingListingURL": "https://chatgpt.com/plugins/plugins_6a99b26dd5f08191ae2c40cf2f63d2b2",
+  "existingListingURL": "https://chatgpt.com/plugins/plugin_asdk_app_6af4ce1d1ab48191a416867774b11af1",
   "reviewValidation": {
     "status": "not-run",
     "demoRecordingURL": null,
