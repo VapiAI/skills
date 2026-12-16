@@ -210,6 +210,10 @@ class CodexPluginTests(unittest.TestCase):
         self.assertNotIn("headers", server)
         auth = server["extensions"]["com.openai"]["auth"]
         self.assertEqual(auth["type"], "oauth")
+        oauth = "https://auth.mcp.vapi.ai/oauth2"
+        self.assertEqual(auth["authorizationUrl"], f"{oauth}/authorize")
+        self.assertEqual(auth["tokenUrl"], f"{oauth}/token")
+        self.assertEqual(auth["registrationUrl"], f"{oauth}/register")
         self.assertEqual(auth["client"], {"mode": "dcr"})
         self.assertEqual(auth["baseScopes"], ["openid", "offline_access"])
         manifest = json.loads((plugin_root / "plugin.json").read_text())

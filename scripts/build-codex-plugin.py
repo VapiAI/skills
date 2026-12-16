@@ -179,6 +179,9 @@ MCP_MANIFEST = {
                 "com.openai": {
                     "auth": {
                         "type": "oauth",
+                        "authorizationUrl": "https://auth.mcp.vapi.ai/oauth2/authorize",
+                        "tokenUrl": "https://auth.mcp.vapi.ai/oauth2/token",
+                        "registrationUrl": "https://auth.mcp.vapi.ai/oauth2/register",
                         "client": {"mode": "dcr"},
                         "resource": "https://mcp.vapi.ai/mcp",
                         "baseScopes": ["openid", "offline_access"],

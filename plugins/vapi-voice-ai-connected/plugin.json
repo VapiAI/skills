@@ -96,7 +96,7 @@
         }
       },
       "publication": {
-        "release_notes": "Version 1.4.1 updates the listing logo and composer icon. The eleven skills and OAuth MCP configuration are unchanged from 1.4.0."
+        "release_notes": "Version 1.4.1 updates the listing logo and composer icon and explicitly declares the existing OAuth authorization, token, and registration endpoints. Skills and requested scopes are unchanged."
       }
     }
   }

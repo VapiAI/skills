@@ -119,7 +119,7 @@
       "action": "Enter dedicated reviewer account access privately in Review details. After the authorized owner verifies listing, tests, video, availability, and policy statements, complete attestations and submit for review. Publishing remains a later action."
     }
   ],
-  "releaseNotes": "Version 1.4.1 updates the listing logo and composer icon. The eleven skills and OAuth MCP configuration are unchanged from 1.4.0.",
+  "releaseNotes": "Version 1.4.1 updates the listing logo and composer icon and explicitly declares the existing OAuth authorization, token, and registration endpoints. Skills and requested scopes are unchanged.",
   "mcpReviewTestCases": {
     "positive": [
       {
