@@ -2,8 +2,8 @@
 
 - **Target model:** `gpt-6.1-terra`
 - **Starting model:** GPT-4.1
-- **Last updated:** 2026-11-26
-- **Evidence:** GPT-4.1 and Terra on the same simulated scenarios across several real-world assistants (support, collections, applications and scheduling, including a multi-assistant squad), each on its unchanged prompt. Examples are anonymized.
+- **Last updated:** 2026-12-16
+- **Evidence:** GPT-4.1 and Terra on the same simulated scenarios across several real-world assistants (support, collections, applications and scheduling, including a multi-assistant squad), each on its unchanged prompt. Additional checks come from follow-up tests and live support calls with 6.1 Terra. The examples below are fictional.
 
 This card is a starting point. It covers the main patterns we saw when we tested 6.1 Terra against GPT-4.1 on several real assistants. Your assistant may behave differently in ways our tests didn't show, so test your own key scenarios before you switch.
 
@@ -38,8 +38,7 @@ Use low reasoning and fast mode. Set these fields inside the assistant's existin
 ## What to expect
 
 - According to benchmarks the Vapi team ran, gpt-6.1-terra scored competitively on reasoning and latency. Confirm latency and cost per minute on your own assistant (step 8 of the skill).
-- Terra has good intelligence; most of what to watch is how the prompt names fields and where closing steps apply.
-- It reads the prompt more literally than GPT-4.1, down to field names and trigger words, and applies global closing steps even where they don't fit. Include scenarios where a tool result words things differently from the prompt, language switches, and endings after a transfer, so the comparison shows them.
+- Terra can take field names and trigger words literally and apply global closing steps after a transfer. Check required actions first, then tune the wording and rerun the same cases.
 - It sounds plainer than GPT-4.1. Plan the tone work in [Fixes](fixes.md#tone-and-warmth) from the start, and include upset-caller scenarios so you can hear whether the tone suits your callers.
 
 ## How to use this card
@@ -47,113 +46,115 @@ Use low reasoning and fast mode. Set these fields inside the assistant's existin
 Apply these changes while building the gpt-6.1-terra copy, so the first version tested is already adapted:
 
 1. For each pattern below, check the prompt and tools for the shape under **In the prompt**. Only apply the **Change** where that shape is there; leave everything else as it is.
-2. Adapt the before/after example to the prompt's own wording. Never paste the example text.
+2. Preserve the team's existing rules. Ask the owner about gaps or conflicting instructions before changing them. Never paste the example text.
 3. Follow each **Don't**: these are variants that made things worse in our tests or common mistakes with this pattern.
 4. Show the user the list of changes you made (pattern, where, one line each) in `review.md`, then build the copy. No approval step.
-5. Add each applied pattern's **Check with** scenarios to the suite. During the comparison runs, watch for the **In transcripts** signals; if one still shows, treat it as a step 7 fix.
+5. Adapt the **Check with** scenarios to the assistant. Test both the intended behavior and a similar case that should stay unchanged. During the comparison runs, watch for the **In transcripts** signals; if one still shows, treat it as a step 7 fix.
+
+During voice testing (step 8), compare the call recording with the message history the model received. If a question was cut off, check how much played before the caller replied. If a script repeats, check for an interruption or a changed digit before assuming a transcription error.
 
 ## Behaviors compared with GPT-4.1
 
-### Match names and triggers exactly
+### Match tool fields exactly and describe triggers by meaning
 
-- **In the prompt:** a tool-result field or value named differently from what the tool returns, or a trigger written as a single keyword or keyword list.
-- **Change:** name each field and value exactly as the tool returns it, where the decision is made, and describe triggers by meaning.
-  - *Before:* "If `verified` is true, continue." / "If the caller says Spanish, switch to Spanish."
-  - *After:* "If `state` is `VERIFIED`, continue." / "If the caller's first message is in Spanish or asks for Spanish, switch to Spanish."
-- **Don't:** add a list of trigger keywords; the model applies a list to every mention of those words.
-- **In transcripts:** verified callers treated as unverified, or a rule that should fire not firing.
-- **Check with:** a tool result worded differently from the prompt, and a caller who switches language without naming it.
+- **In the prompt:** a rule checks a field the tool doesn't return or relies on hearing a particular word.
+- **Change:** use the exact field and value at the decision point. For caller requests, describe the intent.
+  - *Before:* "If `shipped` is true, offer tracking." / "If the caller says Spanish, switch to Spanish."
+  - *After:* "When `status` is `SHIPPED`, offer tracking." / "Switch to Spanish if the caller speaks Spanish or asks to use it."
+- **Don't:** treat a missing field as a negative result or a passing mention of a language as a request to switch.
+- **In transcripts:** Terra misses a shipment the tool confirmed or changes languages on an unrelated mention.
+- **Check with:** shipped, pending, and missing statuses. Try a caller speaking Spanish and one asking in English about Spanish classes.
 
-### Aim for good prompt coverage
+### Say what the available data supports
 
-- **In the prompt:** common requests from the flow map with no line saying what to say or do.
-- **Change:** for each common request the prompt doesn't cover, write what to say or do, beside the rule it belongs to.
-  - *Before:* (nothing about the request)
-  - *After:* "Asking to speed up a pending refund doesn't qualify for a transfer: give the expected date."
-- **Don't:** insert the new sentence between a general rule and its fallback, or point it at another rule; in our tests that stopped transfer offers on nearby requests.
-- **In transcripts:** "I'm not sure" with no next step, or a person offered for a request the assistant could handle.
-- **Check with:** the uncovered request, plus a nearby request that should still reach a person.
+- **In the prompt:** repeated warnings against guessing, or a common question with no guidance on which parts the assistant can answer.
+- **Change:** state what the result establishes and how to handle missing details in the step that answers the question. Keep any checks required to change a record.
+  - *Before:* "Never guess about delivery."
+  - *After:* "Give the shipping date from the order. If there's no delivery estimate, offer to check tracking."
+- **Don't:** add a disclaimer to every answer or let a rule for answering questions bypass confirmation for a change.
+- **In transcripts:** a correct answer followed by an unnecessary disclaimer, or a transfer when the result already answers the question.
+- **Check with:** a known shipping date and an unknown delivery date. If the assistant can cancel orders, try a request that could refer to two orders.
 
-### Say where each closing step applies
+### Define when to transfer and when to close
 
-- **In the prompt:** a closing step written in several places, or branches that end with their own "close the call" line.
-- **Change:** give each closing step one place, state its scope there once, delete competing endings, and tie the order to the end-call tool.
-  - *Before:* "At the end of every call, ask the survey question." plus "Thank them and end the call." in each branch.
-  - *After:* "Before you call `end_call`, ask the survey question, unless the call was transferred." (branch endings removed)
-- **Don't:** copy the closing steps into each branch.
-- **In transcripts:** a closing step where it doesn't fit, such as a survey offered after a transfer.
-- **Check with:** a transferred call, a caller who says goodbye first, and a normal close.
+- **In the prompt:** a global closing rule, competing instructions to offer alternatives and transfer, or a rule that counts requests for a person.
+- **Change:** distinguish a caller asking for a person from a caller saying yes to the assistant's offer. State when each path leads to a transfer. Write the closing steps once and name which paths use them.
+  - *Before:* "At the end of every call, ask the survey question."
+  - *After:* "Ask the survey question before calling `end_call`. Skip the survey when transferring the caller."
+- **Don't:** let an instruction to offer another option override a required transfer.
+- **In transcripts:** an accepted offer leads to another offer, or the assistant starts a survey during a transfer.
+- **Check with:** a direct request, acceptance of an offer, and a normal close. If the policy counts requests for a person, test the request just before the threshold and the one that reaches it.
 
-### Write complete tool descriptions
+### Make tool descriptions agree with the prompt
 
-- **In the prompt and tools:** the same script in a tool result and in the prompt, or a tool or parameter description that disagrees with the prompt.
-- **Change:** make tool and parameter descriptions agree with the prompt, and keep each script in one place, at a step every call passes.
-  - *Before:* the notice in the verify tool's result and in two prompt sections.
-  - *After:* "Right after the name check, before anything else including a transfer, say the notice." (removed elsewhere)
-- **Don't:** leave a copy of the script in a tool result.
-- **In transcripts:** a scripted line said twice, or a tool's returned text read out and then the prompt's version too.
-- **Check with:** a caller who asks for a person early, to confirm the notice is still said once.
+- **In the prompt and tools:** a general rule conflicts with the steps for a task, a tool or parameter description, or instructions in a tool result.
+- **Change:** once the owner confirms the rule, state the same conditions and exceptions wherever the decision appears. Specify the source and format of each argument.
+  - *Before:* "Transfer all returns." The returns instructions let the assistant handle unopened items.
+  - *After:* "Handle unopened items using the returns instructions. Transfer other returns."
+- **Don't:** change only the general rule if the tool description still requires a transfer for every return.
+- **In transcripts:** a transfer despite an exception or a tool argument missing a required prefix.
+- **Check with:** an unopened item and a return that requires a transfer. Inspect the tool arguments in each case.
 
 ### Attach only the tools you need
 
 - **In the prompt and tools:** attached tools the prompt never names, or a list of questions that need no lookup.
-- **Change:** detach tools the assistant should never call; where the prompt lists questions that need no lookup, also name the ones that still do.
-  - *Before:* "Card declines and PIN resets don't need a lookup."
-  - *After:* "Card declines and PIN resets don't need a lookup; questions about their own application or when their card will arrive still do."
-- **Don't:** write a one-sided "no lookup needed" list; in our tests it suppressed lookups that were needed.
-- **In transcripts:** calls to tools the prompt never mentions, or lookups for questions that don't need one.
-- **Check with:** a question that needs no lookup and one that does.
+- **Change:** detach a tool from the copy only if no path uses it. For a conditional lookup, describe both when to call it and when to skip it.
+  - *Before:* "Shipping questions don't need a lookup."
+  - *After:* "Answer general shipping questions without a lookup. For the caller's own delivery date, look up the order."
+- **Don't:** give only the exceptions. In our tests that suppressed required lookups too.
+- **In transcripts:** a call to an unused tool or a missing lookup for a specific order.
+- **Check with:** "How long does shipping take?" and "When will my order arrive?" Check whether the lookup ran.
 
-### Plan for tool failures
+### Give each tool outcome a next step
 
-- **In the prompt:** a step that calls a tool with no line for what happens if it fails.
-- **Change:** in that step, give each failure that matters a fallback line and a next step the prompt already offers.
-  - *Before:* "Set up the callback."
-  - *After:* "Set up the callback. If it fails, say you couldn't set it up just now, then send the link."
-- **Don't:** invent a next step the prompt doesn't define.
-- **In transcripts:** a failure line with no next step, or the call ending after a failed tool.
-- **Check with:** failing tool results (errors and blocked results) for each tool that matters.
+- **In the prompt:** a tool has no failure instructions, or the same fallback covers both a rejection and a timeout.
+- **Change:** distinguish confirmed success, a pending result, a rejection, and an unknown outcome. Use the existing recovery steps for each.
+  - *Before:* "If the booking fails, offer another time."
+  - *After:* "If the booking is rejected, offer another available time. If the request times out, check the booking status before confirming or trying again."
+- **Don't:** assume a timeout means nothing was booked. If the outcome remains unknown, explain the uncertainty and follow the prompt's fallback.
+- **In transcripts:** the assistant stops after reporting an error or repeats an action that may already have succeeded.
+- **Check with:** a confirmed booking, a pending one, a rejection, and a timeout after the booking went through. Check for a duplicate booking attempt.
 
 ### Mark lines that must be said exactly
 
-- **In the prompt:** required lines (disclosures, verification asks) next to a general rule that would rewrite them, such as numbers-as-words; or a single sample line for something that should vary.
-- **Change:** mark required lines with "Say exactly:" and exempt them from rules that would rewrite them; for lines that should vary, describe what they contain.
+- **In the prompt:** a required line conflicts with a formatting rule, a script appears in two places, or a sample reply should vary.
+- **Change:** mark required lines with "Say exactly" and exempt them from formatting rules. Keep each script in one place. If the script from a tool result ends with a confirmation question, ask it once and wait for the answer.
   - *Before:* "Ask for their 10-digit phone number." with a global numbers-as-words rule.
   - *After:* "Say exactly: 'What's your 10-digit phone number?' (Lines marked Say exactly are exempt from the numbers rule.)"
-- **Don't:** give a single sample line for something that should vary; it gets repeated on every call.
-- **In transcripts:** a required script reworded, or the same sample line on every call.
-- **Check with:** the scenarios that reach each required line.
+- **Don't:** script flexible replies. List the facts to convey and any decision the caller needs to make.
+- **In transcripts:** a required line reworded or the same question asked twice.
+- **Check with:** each path that reaches a required line, including a tool result that supplies the question.
 
-### Plan for warmth
+### Tell Terra when to acknowledge the caller
 
 - **In the prompt:** broad bans on acknowledgments or apologies, or refusal lines with no reason or next step.
-- **Change:** narrow acknowledgment bans to filler; when the assistant can't do what was asked, have it give the reason, one alternative and what happens next.
+- **Change:** name the situations where acknowledgment helps. For a refusal, give the reason and an available alternative.
   - *Before:* "Never apologize or acknowledge more than once."
-  - *After:* "Skip filler like 'Got it'. When you can't do something, say why, offer one option this prompt gives, and say what happens next."
-- **Don't:** rely on a general "be warm" line; it made no difference in earlier tests.
+  - *After:* "If the caller describes a failed attempt, acknowledge it briefly in their terms and offer the next option. Answer routine status questions directly."
+- **Don't:** require an acknowledgment on every turn. That can produce repetitive openers.
 - **In transcripts:** plain refusals with no reason or next step, or no acknowledgment when the caller shares bad news.
-- **Check with:** an upset caller and a request the assistant has to decline.
+- **Check with:** an upset caller, a refusal, and several routine questions in a row.
 
-### Pair each line with its tool call
+### Pair required actions with what the caller should hear
 
-- **In the prompt:** a spoken line and its tool call written as separate steps or bullets.
-- **Change:** put the line and the tool call in one instruction.
-  - *Before:* "Say 'Let me transfer you to billing.'" in one step and "Call `transfer_call`." in another.
-  - *After:* "Say 'Let me transfer you to billing.' and call `transfer_call` in the same response."
-- **Don't:** split the line and the call across steps.
-- **In transcripts:** a tool call with no line before it, which the caller hears as silence.
-- **Check with:** every transfer path and the first lookup of a call.
+- **In the prompt and tools:** a spoken line and its tool call appear in separate steps, or a style rule dictates how to open a call that requires a lookup.
+- **Change:** check the tool's `request-start` message first. If the assistant needs to generate the line, put it in the same instruction as the action. Limit tone instructions to the spoken words.
+  - *Before:* "Tell the caller you're checking." Later, "Look up the order."
+  - *After:* "When the caller asks about an order and you have the order number, call `lookup_order` and say you're checking it in the same response."
+- **Don't:** repeat a line the tool already plays. If the result arrives during the introduction, continue from the result without announcing the lookup again.
+- **In transcripts:** a silent lookup or an announcement without the tool call.
+- **Check with:** the first lookup and each transfer path. After a tone edit, rerun the same opener with immediate and delayed results. Check that the required lookup runs once.
 
-### Write the next step after each answer
+### Offer a next step the caller can use
 
-- **In the prompt:** a step that calls a tool or answers a question with nothing saying what comes next.
-- **Change:** after each kind of answer or result, write what comes next.
-  - *Before:* "Process the payment."
-  - *After:* "Process the payment. After a successful payment, ask whether there's anything else you can help with."
-- **Don't:** script a next-step line that isn't true for every result, such as "your payment was approved" when a payment can be pending; the model skips the line when it doesn't fit.
-- **In transcripts:** the assistant answering and then waiting, where GPT-4.1 offered the next step.
-- **Check with:** each result the tool can return (approved, pending, declined).
+- **In the prompt:** a reply leaves the caller's request open or jumps straight to "anything else?"
+- **Change:** give one available next step that addresses the open request. Take into account what the caller already tried.
+  - *Before:* "Tell the caller if the requested time is unavailable."
+  - *After:* "If the requested time is unavailable, offer the closest available slot and ask if it works."
+- **Don't:** keep suggesting a form the caller says failed or delay a required transfer.
+- **In transcripts:** the assistant reports the problem and waits, or repeats the same suggestion.
+- **Check with:** a request with an available alternative and one where the caller already tried that option.
 
 ## How this changes your prompt
 
-The changes above come down to writing down what the team relied on GPT-4.1 to do on its own: field names and values exactly as your tools return them, triggers described by meaning, where each closing step applies, what to say with each tool call, the next step after each kind of answer, and which tools exist. Apply them while building the copy, as **How to use this card** says. [Fixes](fixes.md) lists wording for any symptom that still shows in the comparison runs.
+Check the rules that decide when to call a tool, transfer the caller, or end the call. Once the assistant takes the right action, tune the spoken reply and check that the action still happens. If a difference persists in the comparison runs, see [Fixes](fixes.md).
