@@ -16,7 +16,7 @@ Creating a tool does not attach it. Attaching a tool does not create its provide
 2. `GET /assistant/{assistantId}`.
 3. Deep-copy the complete returned `model` configuration, excluding response-only fields if any are present.
 4. Copy the existing `toolIds` array or start with an empty array.
-5. Add the verified tool ID once; do not duplicate it.
+5. Add the verified tool ID once; do not duplicate it. If the tool is `endCall`, `transferCall`, or `dtmf`, first resolve each existing ID with `GET /tool/{id}` and check `tools` for that type. Never leave two tools of one of those types on an assistant: that fails every call. Reuse the existing tool, or remove it in the same patch when replacing it.
 6. Preserve `tools`, messages, provider, model name, temperature, token limits, reasoning settings, and every other unrelated model field.
 7. `PATCH /assistant/{assistantId}` with the complete merged model.
 8. Re-fetch the assistant. Verify the ID is present and all preserved fields remain unchanged.
