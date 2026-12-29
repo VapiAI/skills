@@ -233,6 +233,30 @@ class CodexPluginTests(unittest.TestCase):
         webhook = (plugin_root / "skills" / "setup-webhook" / "SKILL.md").read_text()
         self.assertNotIn("curl -sSL https://vapi.ai/install.sh | bash", webhook)
 
+    def test_archive_preserves_live_mcp_auth_settings(self) -> None:
+        build = load_build_module()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plugin.zip"
+            build.write_archive(REPO_ROOT, path)
+            with zipfile.ZipFile(path) as archive:
+                mcp = json.loads(archive.read("mcp.json"))
+
+        auth = mcp["mcpServers"]["vapi"]["extensions"]["com.openai"]["auth"]
+        issuer = "https://auth.mcp.vapi.ai"
+        for field in ("baseScopes", "defaultScopes", "scopesSupported"):
+            self.assertCountEqual(auth[field], ["offline_access", "openid"], field)
+        self.assertEqual(auth["revocationUrl"], f"{issuer}/oauth2/revoke")
+        self.assertEqual(auth["authorizationServerBase"], issuer)
+        self.assertIs(auth["authorizationResponseIssParameterSupported"], True)
+        self.assertIs(auth["oidcEnabled"], True)
+        self.assertCountEqual(
+            auth["oidcScopesSupported"], ["email", "offline_access", "openid", "profile"]
+        )
+        self.assertEqual(
+            auth["oidcConfigurationUrl"], f"{issuer}/.well-known/openid-configuration"
+        )
+        self.assertEqual(auth["oidcUserinfoEndpoint"], f"{issuer}/oauth2/userinfo")
+
     def test_submission_materials_are_reviewer_ready(self) -> None:
         materials = json.loads(
             (REPO_ROOT / "codex-plugin" / "submission-materials.json").read_text(
