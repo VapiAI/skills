@@ -1,15 +1,15 @@
 # Phone Number API Examples
 
-Use these patterns only after resolving the desired area code, route, charges, and final provisioning confirmation. Recheck the current Create Phone Number schema before sending the request.
+These direct REST examples assume no area-code preference and an organization that supports automatic selection. Send `numberDesiredAreaCode: "any"` explicitly for REST and SDK requests. Only hosted MCP `create_phone_number` defaults an omitted code to `"any"` and takes just `assistantId` in this case.
 
-The current Vapi docs do not demonstrate a Server SDK resource method for phone-number provisioning. Use the public REST endpoint from TypeScript, Python, or cURL instead of guessing an SDK method.
+If the user requests a specific US area code, replace `"any"` with that three-digit string. If it is unavailable, ask before changing it or allowing automatic selection. Verify the route and schema, disclose possible charges, and obtain final confirmation immediately before provisioning.
 
 ## Conceptual JSON
 
 ```json
 {
   "provider": "vapi",
-  "numberDesiredAreaCode": "<confirmed-three-digit-area-code>",
+  "numberDesiredAreaCode": "any",
   "assistantId": "<verified-assistant-id>",
   "name": "Main Support Line"
 }
@@ -20,7 +20,7 @@ The current Vapi docs do not demonstrate a Server SDK resource method for phone-
 ```typescript
 const phoneNumberPayload = {
   provider: "vapi",
-  numberDesiredAreaCode: process.env.VAPI_DESIRED_AREA_CODE!,
+  numberDesiredAreaCode: "any",
   assistantId: process.env.VAPI_ASSISTANT_ID!,
   name: "Main Support Line",
 };
@@ -46,7 +46,7 @@ import requests
 
 phone_number_payload = {
     "provider": "vapi",
-    "numberDesiredAreaCode": os.environ["VAPI_DESIRED_AREA_CODE"],
+    "numberDesiredAreaCode": "any",
     "assistantId": os.environ["VAPI_ASSISTANT_ID"],
     "name": "Main Support Line",
 }
