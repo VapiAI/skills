@@ -14,6 +14,8 @@ Read the relevant section only after choosing a provider. Revalidate every field
 
 ## Common Live Procedure
 
+For Twilio, skip this entire section and follow [Twilio](#twilio).
+
 1. Resolve the assistant or squad and read existing phone numbers.
 2. Assemble the provider-specific request without secrets in files or terminal output.
 3. Show the exact mutation and obtain explicit confirmation.
@@ -50,15 +52,17 @@ Use only for an explicit SIP request. The public Vapi phone-number schema accept
 
 ## Twilio
 
-The current public phone-number create DTO requires an owned number, `twilioAccountSid`, and either an auth-token path or API-key/API-secret path; it does not offer `credentialId` in that DTO. For an explicitly authorized API import:
+For a requested live import of an owned number in Claude Code, use the direct Vapi API with `VAPI_API_KEY`. Never pass Twilio credentials through the connector. For drafts, use placeholders only. If consent, dedicated variables, or safe execution are unavailable, stop before sending anything and offer the Vapi Dashboard import guide below.
 
-- read values from local secret environment variables;
-- build and send the JSON in memory;
-- disable shell tracing and verbose HTTP output;
-- never echo or persist the body;
-- rotate credentials if exposure is suspected.
+1. Resolve routing and check inventory. Use only these environment variables explicitly set by the user for this plugin:
+   - `VAPI_TWILIO_ACCOUNT_SID` for `twilioAccountSid`
+   - `VAPI_TWILIO_API_KEY` for `twilioApiKey`
+   - `VAPI_TWILIO_API_SECRET` for `twilioApiSecret`
 
-Do not show a live-ready example containing raw credential fields.
+   Never search for or fall back to ambient Twilio credentials, auth tokens, files, or CLI profiles. Never request or accept secrets in chat.
+2. Before each attempt, including retries, show the owned number, route, and possible charges. Explain that Vapi will receive the Twilio Account SID, API key, and API secret to import and manage this number. Ask for explicit confirmation of both the import and this transfer to Vapi. An import request or configured variables alone do not grant consent.
+3. Only after confirmation, have a local process read the variables directly and check that all are nonempty. Build JSON in memory with `provider: "twilio"`, the number, approved route, and mapped fields. Send once to `POST https://api.vapi.ai/phone-number` without following redirects. Disable tracing and verbose output. Keep secrets out of command arguments, chat, files, and logs. Never print or log request or response bodies, headers, or raw errors.
+4. Re-fetch the returned ID to verify the import. Report only sanitized status and verified number, ID, and route.
 
 ## Vonage and Telnyx
 

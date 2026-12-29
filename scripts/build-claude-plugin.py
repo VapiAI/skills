@@ -19,7 +19,7 @@ SOURCE_DIR = REPO_ROOT / "claude-plugin"
 DEFAULT_OUTPUT = REPO_ROOT / "plugins" / "claude" / "vapi"
 
 PLUGIN_NAME = "vapi"
-PLUGIN_VERSION = "1.0.0"
+PLUGIN_VERSION = "1.0.1"
 MCP_URL = "https://mcp.vapi.ai/mcp"
 ICON_FILE = "vapi-mcp-icon.png"
 MAX_FILE_BYTES = 256 * 1024
@@ -120,6 +120,20 @@ To call a list of contacts or set calls to run at a later time, use the Vapi das
 """
 
 SKILL_REPLACEMENTS: Dict[str, Tuple[Tuple[bytes, bytes], ...]] = {
+    "create-phone-number": (
+        (
+            b"If the public API requires raw carrier secrets and exposes no credential-based "
+            b"alternative, source them from local environment variables without displaying "
+            b"them, writing them to payload files, or logging the request body.",
+            b"For an automated Twilio import, follow the [Twilio procedure]"
+            b"(references/provider-api-procedures.md#twilio) instead of the common live "
+            b"procedure. Use only `VAPI_TWILIO_ACCOUNT_SID`, `VAPI_TWILIO_API_KEY`, and "
+            b"`VAPI_TWILIO_API_SECRET` that the user "
+            b"sets for this plugin. Obtain explicit confirmation to send those credentials "
+            b"to Vapi before each request. Never use ambient carrier credentials. "
+            b"Otherwise offer the Vapi Dashboard.",
+        ),
+    ),
     "create-call": (
         (
             b"description: Create one-off outbound phone calls, web calls, scheduled calls, "
@@ -152,6 +166,44 @@ SKILL_REPLACEMENTS: Dict[str, Tuple[Tuple[bytes, bytes], ...]] = {
 # The prompt-builder example avoids campaign and scheduling terms the directory
 # reads as bulk calling.
 REFERENCE_REPLACEMENTS: Dict[str, Tuple[Tuple[bytes, bytes], ...]] = {
+    "create-phone-number/references/provider-api-procedures.md": (
+        (
+            b"## Common Live Procedure",
+            b"## Common Live Procedure\n\nFor Twilio, skip this entire section and follow [Twilio](#twilio).",
+        ),
+        (
+            b"""The current public phone-number create DTO requires an owned number, `twilioAccountSid`, and either an auth-token path or API-key/API-secret path; it does not offer `credentialId` in that DTO. For an explicitly authorized API import:
+
+- read values from local secret environment variables;
+- build and send the JSON in memory;
+- disable shell tracing and verbose HTTP output;
+- never echo or persist the body;
+- rotate credentials if exposure is suspected.
+
+Do not show a live-ready example containing raw credential fields.""",
+            b"""For a requested live import of an owned number in Claude Code, use the direct Vapi API with `VAPI_API_KEY`. Never pass Twilio credentials through the connector. For drafts, use placeholders only. If consent, dedicated variables, or safe execution are unavailable, stop before sending anything and offer the Vapi Dashboard import guide below.
+
+1. Resolve routing and check inventory. Use only these environment variables explicitly set by the user for this plugin:
+   - `VAPI_TWILIO_ACCOUNT_SID` for `twilioAccountSid`
+   - `VAPI_TWILIO_API_KEY` for `twilioApiKey`
+   - `VAPI_TWILIO_API_SECRET` for `twilioApiSecret`
+
+   Never search for or fall back to ambient Twilio credentials, auth tokens, files, or CLI profiles. Never request or accept secrets in chat.
+2. Before each attempt, including retries, show the owned number, route, and possible charges. Explain that Vapi will receive the Twilio Account SID, API key, and API secret to import and manage this number. Ask for explicit confirmation of both the import and this transfer to Vapi. An import request or configured variables alone do not grant consent.
+3. Only after confirmation, have a local process read the variables directly and check that all are nonempty. Build JSON in memory with `provider: "twilio"`, the number, approved route, and mapped fields. Send once to `POST https://api.vapi.ai/phone-number` without following redirects. Disable tracing and verbose output. Keep secrets out of command arguments, chat, files, and logs. Never print or log request or response bodies, headers, or raw errors.
+4. Re-fetch the returned ID to verify the import. Report only sanitized status and verified number, ID, and route.""",
+        ),
+    ),
+    "create-tool/references/tool-types.md": (
+        (b"<secret-mcp-server-url>", b"<public-mcp-server-url>"),
+        (
+            b"Treat token-bearing MCP URLs and headers as credentials: source them from "
+            b"secure local configuration and never print or persist them in example payloads.",
+            b"Never read or forward MCP tokens or token-bearing URLs. For authentication, "
+            b"use an existing Vapi credential ID where supported. Otherwise stop and "
+            b"ask the user to configure authentication outside the plugin.",
+        ),
+    ),
     "vapi-prompt-builder/references/identifier-hygiene.md": (
         (
             b'- `schedule_after_approval` -> "prepare follow-ups to schedule after approval" when speaking to the caller',

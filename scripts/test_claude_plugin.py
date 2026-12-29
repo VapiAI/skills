@@ -86,6 +86,43 @@ class ClaudePluginTests(unittest.TestCase):
         self.assertIn("This is an AI assistant calling on behalf of", contents)
         self.assertIn("This call may be recorded.", contents)
 
+    def test_twilio_import_requires_dedicated_credentials_and_consent(self) -> None:
+        phone = Path("skills/create-phone-number")
+        skill = self.files[phone / "SKILL.md"][0].decode()
+        providers = self.files[phone / "references/provider-api-procedures.md"][0].decode()
+        twilio = providers.split("## Twilio\n", 1)[1].split("## Vonage", 1)[0]
+        readme = self.files[Path("README.md")][0].decode()
+        fields = {
+            "VAPI_TWILIO_ACCOUNT_SID": "twilioAccountSid",
+            "VAPI_TWILIO_API_KEY": "twilioApiKey",
+            "VAPI_TWILIO_API_SECRET": "twilioApiSecret",
+        }
+        for variable, field in fields.items():
+            self.assertIn(f"`{variable}` for `{field}`", twilio)
+            self.assertIn(variable, skill)
+            self.assertIn(variable, readme)
+        self.assertNotRegex(skill + providers, r"\bTWILIO_[A-Z_]+|twilioAuthToken")
+        self.assertNotIn("source them from local environment variables", skill)
+        self.assertNotIn("read values from local secret environment variables", providers)
+        self.assertIn("Never search for or fall back to ambient Twilio credentials", twilio)
+        self.assertIn("Never request or accept secrets in chat", twilio)
+        self.assertIn("Never print or log request or response bodies", twilio)
+        self.assertIn("Vapi Dashboard", twilio)
+        self.assertIn("explicitly confirm the transfer", readme)
+        self.assertIn("Twilio Account SID, API key, and API secret", readme)
+        endpoint = "https://api.vapi.ai/phone-number"
+        self.assertIn(endpoint, readme)
+        consent = twilio.index("explicit confirmation of both the import and this transfer to Vapi")
+        self.assertLess(consent, twilio.index("Only after confirmation"))
+        self.assertLess(twilio.index("Only after confirmation"), twilio.index("POST " + endpoint))
+        self.assertIn('"credentialId": "<verified-vapi-credential-id>"', providers)
+
+    def test_mcp_tool_guidance_excludes_tokens(self) -> None:
+        tools = self.files[Path("skills/create-tool/references/tool-types.md")][0].decode()
+        self.assertIn("Never read or forward MCP tokens", tools)
+        self.assertNotIn("source them from secure local configuration", tools)
+        self.assertNotIn("<secret-mcp-server-url>", tools)
+
     def test_exact_skill_allowlist_and_experimental_exclusion(self) -> None:
         self.assertEqual(set(self.build.INCLUDED_SKILLS), set(EXPECTED_SKILLS))
         packaged = {

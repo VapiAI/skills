@@ -114,12 +114,12 @@ Use `mcp` when the user already has an MCP-compatible server whose dynamically d
   "type": "mcp",
   "function": { "name": "connected_mcp_tools" },
   "server": {
-    "url": "<secret-mcp-server-url>"
+    "url": "<public-mcp-server-url>"
   }
 }
 ```
 
-Use the default Streamable HTTP transport. Treat token-bearing MCP URLs and headers as credentials: source them from secure local configuration and never print or persist them in example payloads. Verify that the server returns a focused tool set and bounded results so it does not overwhelm the model context.
+Use the default Streamable HTTP transport. Never read or forward MCP tokens or token-bearing URLs. For authentication, use an existing Vapi credential ID where supported. Otherwise stop and ask the user to configure authentication outside the plugin. Verify that the server returns a focused tool set and bounded results so it does not overwhelm the model context.
 
 ## Public Sources
 

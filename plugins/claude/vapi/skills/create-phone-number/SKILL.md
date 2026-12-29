@@ -49,7 +49,7 @@ Default to a payload or implementation plan. Provision, import, route, or releas
 
 - Never ask for carrier passwords, auth tokens, API keys, API secrets, or private keys in chat.
 - Use an existing Vapi `credentialId` for provider imports when the current public schema supports it. If a required credential does not exist, stop and state that API prerequisite.
-- If the public API requires raw carrier secrets and exposes no credential-based alternative, source them from local environment variables without displaying them, writing them to payload files, or logging the request body.
+- For an automated Twilio import, follow the [Twilio procedure](references/provider-api-procedures.md#twilio) instead of the common live procedure. Use only `VAPI_TWILIO_ACCOUNT_SID`, `VAPI_TWILIO_API_KEY`, and `VAPI_TWILIO_API_SECRET` that the user sets for this plugin. Obtain explicit confirmation to send those credentials to Vapi before each request. Never use ambient carrier credentials. Otherwise offer the Vapi Dashboard.
 - Verify provider fields against the current [Create Phone Number API](https://docs.vapi.ai/api-reference/phone-numbers/create) or public OpenAPI schema.
 - Never invent phone numbers, SIP realms, credentials, resource IDs, area-code availability, or routing destinations.
 
