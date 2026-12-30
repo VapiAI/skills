@@ -56,6 +56,10 @@ To call a list of contacts or schedule calls for later, use the Vapi dashboard o
 
 **Vapi API (API key):** some tasks go beyond what the connector covers, such as writing code for your own backend or calling the Vapi API directly. These use a private API key from the [Vapi Dashboard](https://dashboard.vapi.ai/org/api-keys). Store it as `VAPI_API_KEY` in your environment or a local env file, and don't paste it into chat. In Claude Code, if `VAPI_API_KEY` is set, some skills have Claude use it to call `https://api.vapi.ai` when you ask, for example to check that the key works or to create an assistant. The plugin doesn't store your key.
 
+**Optional Twilio import in Claude Code:** To let Claude import a number you own, set `VAPI_TWILIO_ACCOUNT_SID`, `VAPI_TWILIO_API_KEY`, and `VAPI_TWILIO_API_SECRET` specifically for this plugin in your environment. After you explicitly confirm the transfer, Claude sends your number, selected route, Twilio Account SID, API key, and API secret to `https://api.vapi.ai/phone-number` so Vapi can import and manage the number. The plugin instructs Claude to use only these dedicated Twilio variables and keep secrets out of chat and logs. You can also [import through the Vapi Dashboard](https://docs.vapi.ai/phone-numbers/import-twilio).
+
+For other carriers and external MCP tools, use existing Vapi credential IDs where supported. Configure any required third-party authentication outside the plugin.
+
 Through the connector or your API key, Claude can read call data in your Vapi account, including recordings, transcripts, and call events. Reading that data is separate from what the person on the call hears; the call safeguards above cover telling them about recording.
 
 The plugin sends data to the Vapi connector at `mcp.vapi.ai` when you connect it, and to `api.vapi.ai` only through the API-key requests above. Some skills also include example API code (cURL, TypeScript, Python) for you to run in your own backend.
