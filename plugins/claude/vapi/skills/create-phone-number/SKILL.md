@@ -57,7 +57,7 @@ Default to a payload or implementation plan. Provision, import, route, or releas
 
 1. Determine the execution mode.
    - Return a payload or plan when the user asks for a draft or does not clearly authorize a live mutation.
-   - For a live request, confirm that `VAPI_API_KEY` is set without printing it.
+   - For a live direct API request, confirm that `VAPI_API_KEY` is set without printing it.
 
 2. Choose the transport path.
    - For a nontechnical request for an ordinary number, prefer the documented Vapi-hosted US PSTN path.
@@ -71,12 +71,13 @@ Default to a payload or implementation plan. Provision, import, route, or releas
 
 4. Check inventory safely.
    - Review existing phone numbers with `GET /phone-number` to avoid duplicate provisioning.
-   - The current public OpenAPI accepts `numberDesiredAreaCode` but does not expose a public available-area-code inventory endpoint. Accept the user's desired three-digit US area code after explaining that fulfillment is not guaranteed.
+   - For a free Vapi US number with no area-code preference, let Vapi select an available local number. Do not ask for or invent an area code.
+   - If the user specifies a three-digit US area code, pass it as `numberDesiredAreaCode`, whether you use hosted MCP or the direct API. Explain that availability is not guaranteed.
    - Do not purchase a number merely to test availability. Do not infer global unavailability from one provisioning response.
 
 5. Confirm and execute.
-   - Show the provider, area code or exact owned number, routing destination, and whether the action may incur carrier or usage charges.
-   - Obtain explicit confirmation immediately before `POST /phone-number` or another potentially chargeable mutation.
+   - Show the provider, routing destination, and possible carrier or usage charges. State that Vapi will select the area code automatically, show the requested three-digit area code, or show the exact owned number to import, as applicable.
+   - Obtain explicit confirmation immediately before `create_phone_number`, `POST /phone-number` or another potentially chargeable mutation.
    - Validate the response for `id`, provider, number or SIP URI, status when present, and resolved route.
 
 6. Update without destroying configuration.
@@ -86,7 +87,9 @@ Default to a payload or implementation plan. Provision, import, route, or releas
    - Re-fetch the number and verify the requested route or setting.
 
 7. Handle failures precisely.
-   - `400`: report the rejected field or unavailable request; correct a documented shape error before at most one retry.
+   - If the requested area code is unavailable, offer any returned suggestions or automatic selection. Ask before switching codes or relaxing the preference to `"any"`. Confirm the revised request before retrying.
+   - If automatic selection finds no eligible inventory, report that result and stop. If the organization has automatic selection disabled, explain that a specific US area code is required to proceed. Never retry with a guessed code.
+   - Other `400` errors: report the rejected field or unavailable request; correct a documented shape error before at most one retry.
    - `401`/`403`: stop for Vapi authentication or permission issues.
    - `404`: report the missing phone number, assistant, squad, or credential.
    - `5xx`: report a Vapi service failure and do not claim success.
@@ -98,14 +101,22 @@ Vapi-hosted free numbers are for US national use and have a limit of five per ac
 
 Free Vapi numbers support inbound calls only. Use an imported provider number or supported SIP/carrier path for outbound or international calls. Do not describe free numbers as unlimited production telephony.
 
-## Payload-Only Example
+## Free US Number Examples
 
-This template does not provision anything:
+For the MCP's `create_phone_number`, pass only the saved assistant ID when the user has no preference. The tool defaults the omitted area code to `"any"`.
+
+```json
+{
+  "assistantId": "<verified-assistant-id>"
+}
+```
+
+For direct REST or SDK creation, explicitly send `numberDesiredAreaCode: "any"` when the organization supports automatic selection. The direct API requires an area-code value for PSTN provisioning.
 
 ```json
 {
   "provider": "vapi",
-  "numberDesiredAreaCode": "<confirmed-three-digit-area-code>",
+  "numberDesiredAreaCode": "any",
   "assistantId": "<verified-assistant-id>",
   "name": "Main Support Line"
 }

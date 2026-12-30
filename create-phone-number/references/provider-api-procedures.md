@@ -31,18 +31,18 @@ Do not put a secret-bearing carrier import body in a persistent payload file.
 
 ## Vapi-Hosted US PSTN
 
-The public create schema accepts a desired area code but does not expose a public inventory-list endpoint:
+With no preference, let Vapi choose an available US number without asking for an area code. Hosted MCP `create_phone_number` needs only `assistantId`. Direct REST and SDK requests must specify `"any"` for automatic selection where enabled:
 
 ```json
 {
   "provider": "vapi",
-  "numberDesiredAreaCode": "415",
+  "numberDesiredAreaCode": "any",
   "assistantId": "<verified-assistant-id>",
   "name": "Main Support Line"
 }
 ```
 
-Use only after the area code and routing target are resolved and provisioning is confirmed.
+If the user requests a specific area code, send that three-digit string instead. If unavailable, ask before using another code or `"any"`. Confirm the selection and route immediately before provisioning.
 
 ## SIP
 
