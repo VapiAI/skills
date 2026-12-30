@@ -182,9 +182,18 @@ MCP_MANIFEST = {
                         "authorizationUrl": "https://auth.mcp.vapi.ai/oauth2/authorize",
                         "tokenUrl": "https://auth.mcp.vapi.ai/oauth2/token",
                         "registrationUrl": "https://auth.mcp.vapi.ai/oauth2/register",
+                        "revocationUrl": "https://auth.mcp.vapi.ai/oauth2/revoke",
+                        "authorizationServerBase": "https://auth.mcp.vapi.ai",
+                        "authorizationResponseIssParameterSupported": True,
                         "client": {"mode": "dcr"},
                         "resource": "https://mcp.vapi.ai/mcp",
                         "baseScopes": ["openid", "offline_access"],
+                        "defaultScopes": ["offline_access", "openid"],
+                        "scopesSupported": ["offline_access", "openid"],
+                        "oidcEnabled": True,
+                        "oidcScopesSupported": ["email", "offline_access", "openid", "profile"],
+                        "oidcConfigurationUrl": "https://auth.mcp.vapi.ai/.well-known/openid-configuration",
+                        "oidcUserinfoEndpoint": "https://auth.mcp.vapi.ai/oauth2/userinfo",
                     }
                 }
             },
