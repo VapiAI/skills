@@ -39,7 +39,7 @@ Default to a payload or implementation plan. Provision, import, route, or releas
 4. Check inventory safely.
    - Review existing phone numbers with `GET /phone-number` to avoid duplicate provisioning.
    - For a free Vapi US number with no area-code preference, let Vapi select an available local number. Do not ask for or invent an area code.
-   - If the user specifies a three-digit US area code, pass it as `numberDesiredAreaCode` on either path. Explain that availability is not guaranteed.
+   - If the user specifies a three-digit US area code, pass it as `numberDesiredAreaCode`, whether you use hosted MCP or the direct API. Explain that availability is not guaranteed.
    - Do not purchase a number merely to test availability. Do not infer global unavailability from one provisioning response.
 
 5. Confirm and execute.
