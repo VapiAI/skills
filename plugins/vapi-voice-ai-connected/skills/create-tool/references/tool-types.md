@@ -24,6 +24,8 @@ Choose the exact native type for behavior Vapi already implements:
 
 Resolve required destinations before creating the tool. Do not replace native behavior with a function endpoint or prompt-only instructions.
 
+An assistant may hold at most one `endCall`, one `transferCall`, and one `dtmf` tool; a second tool of any of those types makes every call fail.
+
 Minimal shape:
 
 ```json

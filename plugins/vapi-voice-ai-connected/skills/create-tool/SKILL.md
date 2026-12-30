@@ -95,6 +95,7 @@ Read [Tool Type Selection](references/tool-types.md) before building a payload. 
 6. Attach or detach without losing assistant configuration.
    - Read [Assistant Attachments](references/assistant-attachments.md) before changing an assistant.
    - `GET /assistant/{id}`, copy the complete current `model`, merge the tool ID into or remove it from `model.toolIds`, and preserve `model.tools` plus every unrelated model field.
+   - Never attach a second `endCall`, `transferCall`, or `dtmf` tool: an assistant with two tools of any one of those types fails every call. Before attaching one, check the fetched `model.toolIds` (resolve each with `GET /tool/{id}`) and `model.tools` for that type, and reuse or replace the existing tool instead.
    - Send the complete merged model to `PATCH /assistant/{id}`. Never patch a hand-written partial model.
    - Re-fetch the assistant and verify both the requested membership and the preserved model configuration.
 
