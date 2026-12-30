@@ -43,7 +43,7 @@ Default to a payload or implementation plan. Provision, import, route, or releas
    - Do not purchase a number merely to test availability. Do not infer global unavailability from one provisioning response.
 
 5. Confirm and execute.
-   - Show the provider, routing destination, and possible carrier or usage charges. Specify whether Vapi will select the area code automatically, use a requested code, or import an exact owned number.
+   - Show the provider, routing destination, and possible carrier or usage charges. State that Vapi will select the area code automatically, show the requested three-digit area code, or show the exact owned number to import, as applicable.
    - Obtain explicit confirmation immediately before `create_phone_number`, `POST /phone-number` or another potentially chargeable mutation.
    - Validate the response for `id`, provider, number or SIP URI, status when present, and resolved route.
 
@@ -70,7 +70,7 @@ Free Vapi numbers support inbound calls only. Use an imported provider number or
 
 ## Free US Number Examples
 
-For hosted MCP `create_phone_number`, pass only the saved assistant ID when the user has no preference. The tool defaults the omitted area code to `"any"`.
+For the MCP's `create_phone_number`, pass only the saved assistant ID when the user has no preference. The tool defaults the omitted area code to `"any"`.
 
 ```json
 {

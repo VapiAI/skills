@@ -1,6 +1,6 @@
 # Phone Number API Examples
 
-These direct REST examples assume no area-code preference and an organization that supports automatic selection. Send `numberDesiredAreaCode: "any"` explicitly for REST and SDK requests. Only hosted MCP `create_phone_number` defaults an omitted code to `"any"` and takes just `assistantId` in this case.
+These direct REST examples assume no area-code preference and an organization that supports automatic selection. Send `numberDesiredAreaCode: "any"` explicitly for REST and SDK requests. The MCP's `create_phone_number` defaults an omitted code to `"any"` and takes just `assistantId` in this case.
 
 If the user requests a specific US area code, replace `"any"` with that three-digit string. If it is unavailable, ask before changing it or allowing automatic selection. Verify the route and schema, disclose possible charges, and obtain final confirmation immediately before provisioning.
 
