@@ -19,7 +19,7 @@ SOURCE_DIR = REPO_ROOT / "claude-plugin"
 DEFAULT_OUTPUT = REPO_ROOT / "plugins" / "claude" / "vapi"
 
 PLUGIN_NAME = "vapi"
-PLUGIN_VERSION = "1.0.0"
+PLUGIN_VERSION = "1.0.1"
 MCP_URL = "https://mcp.vapi.ai/mcp"
 ICON_FILE = "vapi-mcp-icon.png"
 MAX_FILE_BYTES = 256 * 1024
