@@ -293,7 +293,10 @@ class CodexPluginTests(unittest.TestCase):
             "With MCP",
         )
         self.assertEqual(len(materials["ownerActions"]), 6)
-        self.assertTrue(materials["releaseNotes"].strip())
+        for notes in materials["releaseNotes"].values():
+            self.assertTrue(notes.strip())
+        publication = load_build_module().portable_manifest(REPO_ROOT)["extensions"]["com.openai"]["publication"]
+        self.assertTrue(publication["release_notes"].strip())
 
     def test_build_is_deterministic(self) -> None:
         build = load_build_module()
