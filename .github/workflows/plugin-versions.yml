@@ -1,0 +1,120 @@
+name: Plugin releases
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: plugin-releases-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Generate plugin packages
+    runs-on: ubuntu-latest
+    outputs:
+      update: ${{ steps.diff.outputs.update }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compute versions and regenerate from source
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          MAJOR: ${{ contains(github.event.pull_request.labels.*.name, 'release:major') }}
+          MINOR: ${{ contains(github.event.pull_request.labels.*.name, 'release:minor') }}
+        run: |
+          if ! git merge-base --is-ancestor "$BASE" HEAD; then
+            echo "::error::Update this branch from main before computing release versions."
+            exit 1
+          fi
+          level=auto
+          if [[ "$MAJOR" == true ]]; then level=major; elif [[ "$MINOR" == true ]]; then level=minor; fi
+          python3 scripts/plugin_versions.py --base "$BASE" --level "$level" --write
+      - name: Run package tests
+        run: |
+          python3 scripts/validate-agent-skills.py
+          python3 -m unittest discover -s scripts
+      - name: Collect generated updates
+        if: github.event_name == 'pull_request'
+        id: diff
+        run: |
+          git add -A -- scripts/build-{claude,codex}-plugin.py .claude-plugin/marketplace.json \
+            .agents/plugins/marketplace.json plugins/claude/vapi plugins/vapi-voice-ai-connected
+          git diff --cached --binary > "$RUNNER_TEMP/release.patch"
+          if [[ -s "$RUNNER_TEMP/release.patch" ]]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+            git diff --cached --stat
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.diff.outputs.update == 'true'
+        with:
+          name: plugin-update
+          path: ${{ runner.temp }}/release.patch
+          retention-days: 1
+      - name: Build versioned release ZIPs
+        if: github.event_name == 'push'
+        run: python3 scripts/plugin_versions.py --base HEAD --archive-dir dist
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: plugin-zips-${{ github.sha }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  check:
+    name: Plugin versions
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require current versions and packages
+        env:
+          RESULT: ${{ needs.build.result }}
+          UPDATE: ${{ needs.build.outputs.update }}
+        run: |
+          if [[ "$RESULT" != success ]]; then exit 1; fi
+          if [[ "$UPDATE" == true ]]; then
+            echo "::error::Generated updates required. See the automatic commit or apply the plugin-update patch on your branch."
+            exit 1
+          fi
+
+  commit:
+    name: Commit plugin updates
+    needs: build
+    if: >-
+      needs.build.outputs.update == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref != 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Never execute PR code or download a fork's artifact with write access.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-update
+          path: ${{ runner.temp }}
+      - name: Push only the generated patch to the original PR branch
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          git apply --index --include='scripts/build-claude-plugin.py' --include='scripts/build-codex-plugin.py' \
+            --include='.claude-plugin/marketplace.json' --include='.agents/plugins/marketplace.json' \
+            --include='plugins/claude/vapi/*' --include='plugins/vapi-voice-ai-connected/*' \
+            "$RUNNER_TEMP/release.patch"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Update plugin versions and generated packages"
+          git push origin "HEAD:refs/heads/$BRANCH"

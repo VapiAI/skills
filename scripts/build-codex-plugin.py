@@ -206,6 +206,9 @@ def portable_manifest(repo_root: Path) -> dict:
     materials = json.loads(
         (repo_root / "codex-plugin" / "submission-materials.json").read_text()
     )
+    notes = materials["releaseNotes"].get(
+        PLUGIN_VERSION, f"Vapi plugin update for ChatGPT and Codex (v{PLUGIN_VERSION})."
+    )
     manifest = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         **{
@@ -217,7 +220,7 @@ def portable_manifest(repo_root: Path) -> dict:
             "com.openai": {
                 "interface": PLUGIN_MANIFEST["interface"],
                 "review": {"test_cases": materials["mcpReviewTestCases"]},
-                "publication": {"release_notes": materials["releaseNotes"]},
+                "publication": {"release_notes": notes},
             }
         },
     }
@@ -406,7 +409,9 @@ def write_plugin(repo_root: Path, plugin_root: Path, marketplace_path: Path) -> 
             directory.rmdir()
 
     marketplace_path.parent.mkdir(parents=True, exist_ok=True)
-    marketplace_path.write_bytes(json_bytes(MARKETPLACE_MANIFEST))
+    contents = json_bytes(MARKETPLACE_MANIFEST)
+    if not marketplace_path.exists() or marketplace_path.read_bytes() != contents:
+        marketplace_path.write_bytes(contents)
 
 
 def write_archive(repo_root: Path, archive_path: Path) -> None:

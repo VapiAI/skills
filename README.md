@@ -208,6 +208,32 @@ python3 scripts/build-claude-plugin.py --check
 
 Pass skill directory names to validate only selected skills. Packaging uses the same validator, so a skill cannot be packaged after failing validation.
 
+## Plugin versions and releases
+
+Edit the canonical skills and plugin sources. The **Plugin releases** workflow compares each generated package with its version on the PR base. The same change always yields the same version, even after another push. A campaign-only edit affects ChatGPT/Codex alone because Claude excludes that skill.
+
+| Change to a package | Version |
+| --- | --- |
+| No change, including version-only edits | Keep the base version |
+| Fix, wording, asset, or other compatible update | Patch |
+| New skill or a feature marked `release:minor` | Minor |
+| Breaking change approved with `release:major` | Major |
+
+Labels apply to every changed package. Reserve `release:major` for breaking changes. A removal, skill rename, or plugin name change stops the build until restored or explicitly approved. Reviewers must identify other incompatibilities such as changed authentication requirements. A major label takes precedence over minor.
+
+On same-repository PRs the bot commits the generated changes. Each builder's `PLUGIN_VERSION` is the source for its manifests, including the Claude marketplace entry. The marketplace's own version stays independent. For ChatGPT, add release notes under the target version in `codex-plugin/submission-materials.json`. Missing entries get a neutral version summary. Notes alone do not trigger a bump. GitHub may ask a maintainer to [approve workflow runs on the bot commit](https://docs.github.com/en/actions/concepts/security/github_token).
+
+For forks, or to preview locally, update your branch from main and run the following. Add `--level minor` or `--level major` to match the PR label. Omit `--write` for a read-only check.
+
+```bash
+git fetch origin main
+python3 scripts/plugin_versions.py --base origin/main --write
+```
+
+Commit the results or apply the workflow's `plugin-update` artifact with `git apply release.patch`. Forks never receive a bot push. Repository admins should require **Plugin versions** on main with up-to-date branches so concurrent PRs cannot reuse a version.
+
+After a merge, download the versioned ZIPs from the main workflow run. Publication in each directory is manual.
+
 ## Building the Claude plugin
 
 The `vapi` Claude plugin in `plugins/claude/vapi` is generated. Don't edit files there. Edit the canonical skill directories at the repository root, or these sources in `claude-plugin/`:
@@ -231,7 +257,7 @@ claude plugin validate .
 
 To test in Claude before merging, build a ZIP with `python3 scripts/build-claude-plugin.py --archive <path>.zip` and upload it in Claude under **Customize → Plugins → Add → Upload plugin**. An uploaded plugin is visible only in your own account.
 
-The plugin is submitted to the Claude directory as a plugin bundle with the plugin path `plugins/claude/vapi` and the `main` branch, and it is paired with the existing Vapi MCP connector listing. Merging to `main` publishes changes to this repository's marketplace right away. For each release, bump the version in `scripts/build-claude-plugin.py` and in the `vapi` entry of `.claude-plugin/marketplace.json`.
+The plugin is submitted to the Claude directory as a plugin bundle with the plugin path `plugins/claude/vapi` and the `main` branch, and it is paired with the existing Vapi MCP connector listing. Merging to `main` publishes changes to this repository's marketplace right away. See [Plugin versions and releases](#plugin-versions-and-releases) for automatic bumps.
 
 ## License
 
